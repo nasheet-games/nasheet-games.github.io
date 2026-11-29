@@ -2459,7 +2459,7 @@ function renderSetup(keep = true) {
 }
 // التنقل بين الخطوات + أزرار خاصة بالخطوات
 document.addEventListener('click', e => {
-  const b = e.target.closest('#setup [data-wz], #setup [data-wzx]'); if (!b || b.disabled) return;
+  const b = e.target.closest('#setup button[data-wz], #setup button[data-wzx]'); if (!b || b.disabled) return;
   if (b.dataset.wzx === 'maprnd') { S.mapRand = true; }
   else if (b.dataset.wzx === 'namernd') { S.nameRand = true; }
   else if (b.dataset.wzx === 'emb') { S.emb = b.dataset.v; }

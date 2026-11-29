@@ -462,6 +462,14 @@ details.more[open]>summary::after{transform:rotate(180deg)}
 .wza .wzk-frame :is(.chip,.seg button,.segs button,.qrow button).on{background:linear-gradient(180deg,var(--wzk-on1),var(--wzk-on2))!important;color:var(--wzk-onink)!important}
 .wza .wzk-frame :is(input.fld,input.field,input[type=number],input[type=text]){background:rgba(255,255,255,.1)!important;color:var(--wzk-ink)!important;border:1.5px solid var(--wzk-edge)!important}
 .wza .wzk-frame :is(.hint,.muted,small,.lbl){color:var(--wzk-mut)}
+.wza .wzk-frame .tgrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:.7em}
+.wza .wzk-frame .tgrid .trow{min-width:0;padding:.55em .65em;gap:.55em;border:1px solid var(--wzk-edge);border-radius:.9em}
+.wza .wzk-frame .trow button[data-act="emblem"]{display:grid;place-items:center;flex:none;width:max(3.25rem,44px);height:max(3.25rem,44px);padding:.3rem;border-radius:.9rem}
+.wza .wzk-frame .trow button[data-act="emblem"] :is(.emb,svg,img){display:block;width:100%;height:100%;object-fit:contain}
+.wza .wzk-frame .trow input[type="color"]{flex:none;width:max(2.65rem,40px);height:max(2.65rem,40px);padding:.25rem;border-radius:.7rem;cursor:pointer}
+.wza .wzk-frame .trow input[type="color"]::-webkit-color-swatch-wrapper{padding:0}
+.wza .wzk-frame .trow input[type="color"]::-webkit-color-swatch{border:0;border-radius:.44rem}
+.wza .wzk-frame .trow input[type="color"]::-moz-color-swatch{border:0;border-radius:.44rem}
 .wza .wzk-frame :is(.mod,.tgl,.pr,.trow,.tcard){background:var(--wzk-chip)!important;color:var(--wzk-ink)!important;border-color:var(--wzk-edge)!important}.wza .wzk-frame :is(.mod,.tgl).on{border-color:var(--wzk-gold)!important;background:rgba(255,201,60,.12)!important}.wza .wzk-frame :is(.mod,.tgl) :is(b,small,span){color:inherit!important}.wza .wzk-frame :is(.mod,.tgl) small{opacity:.75}
 
 </style>

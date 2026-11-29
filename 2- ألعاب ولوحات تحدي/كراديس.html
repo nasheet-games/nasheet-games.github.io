@@ -754,19 +754,29 @@ details.more[open]>summary::after{transform:rotate(180deg)}
 #setup .wzk-frame .sz{position:relative;display:flex;flex-direction:column;align-items:center;padding:.8em .5em;border-radius:1em;background:var(--wzk-chip);box-shadow:inset 0 0 0 2px var(--wzk-edge)}
 #setup .wzk-frame .sz b{font:400 1.4em/1.15 var(--wzk-f2)}
 #setup .wzk-frame .chip.on,#setup .wzk-frame .mod.on{border-color:var(--wzk-gold)}
-#setup .wzk-frame .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(13em,1fr));gap:.45em}
+#setup .wzk-frame .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,13rem),1fr));gap:.55em}
+#setup .wzk-frame .pgrid .pr{
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-rows:auto auto;
+  gap:.28em .55em;min-width:0;padding:.55em .65em
+}
+#setup .wzk-frame .pgrid .pic{grid-area:1 / 1 / 3 / 2}
+#setup .wzk-frame .pgrid .pic img{object-fit:contain}
+#setup .wzk-frame .pgrid .pn{grid-area:1 / 2 / 2 / -1;overflow-wrap:anywhere}
+#setup .wzk-frame .pgrid .pr input{grid-area:2 / 2;min-width:0;width:100%;min-height:2rem}
+#setup .wzk-frame .pgrid .pu{grid-area:2 / 3}
+#setup .wzk-frame .pgrid .px{grid-area:2 / 4;min-width:0;white-space:nowrap}
 #setup .wzk-frame .mods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45em}
 .bd-rest .bd-in>.row{flex-wrap:wrap;gap:.5em;margin-bottom:.5em}
-.bd-teams .trows{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:.75em}
+.bd-teams .trows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr));gap:.75em}
 .bd-teams .trow{padding:.6em .7em;border-radius:1.1em;border:2.5px solid var(--tc);background:linear-gradient(135deg,color-mix(in srgb,var(--tc) 18%,#fff),#fff 75%)}
-.bd-teams .embb img{width:4.2em;height:4.2em}
+.bd-teams .trow .embb{display:grid;place-items:center;padding:.2rem}
+.bd-teams .trow .embb img{display:block;width:100%;height:100%;min-width:0;min-height:0;object-fit:contain}
 .bd-teams .trow .fld{font:400 1.25em/1.25 var(--wzk-f2)}
 @media (max-width:760px){#setup .wzk-frame .pmodes,#setup .wzk-frame .sizes,#setup .wzk-frame .mods{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #setup .wzk-frame .sz.on,#setup .wzk-frame .sz.on *{color:var(--wzk-ink)!important}
 #setup .wzk-frame .mods{grid-template-columns:repeat(3,minmax(0,1fr))}
 #setup .wzk-frame .mod small{font-size:.74em;line-height:1.35}
-#setup .wzk-frame .pgrid{grid-template-columns:repeat(auto-fill,minmax(11.5em,1fr))}
-@media (max-width:760px){#setup .wzk-frame .mods{grid-template-columns:1fr}#setup .wzk-frame .pgrid{grid-template-columns:1fr 1fr}#setup .wzk-go{font-size:1rem!important;padding:.45em 1em!important}}
+@media (max-width:760px){#setup .wzk-frame .mods{grid-template-columns:1fr}#setup .wzk-go{font-size:1rem!important;padding:.45em 1em!important}}
 
 </style>
 <!-- /ui-wizard v1 -->

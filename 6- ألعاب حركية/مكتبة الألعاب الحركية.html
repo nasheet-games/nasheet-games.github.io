@@ -4548,7 +4548,6 @@ async function record(scene, o = {}) {
   const W = o.w || 1280, H = o.h || 720, c = document.createElement('canvas'); c.width = W; c.height = H;
   const st = new Stage(c, { dpr: 1, labels: true, trails: true, hudSide: 'l' }); st.setView(o.view || 'tilt', true);
   if (o.cam) Object.assign(st.cam, o.cam);
-  st.direct = o.direct !== false && !o.orbit;   // كاميرا المخرج في المقطع
   await st.load(scene);
   if (!c.captureStream || !bestMime()) throw new Error('المتصفح ما يدعم تسجيل المقاطع');
   let stream = c.captureStream(30), au = null, mime = '';
@@ -5540,7 +5539,6 @@ function toolsHTML(g, st) {
     (g.opt.length ? `<div class="hint" style="margin-top:6px">اختياري: ${esc(g.opt.map(a => a.join(' أو ')).join('، '))}</div>` : '');
 }
 addEventListener('pointerdown', () => { if (STAGE.audio) STAGE.audio.unlock(); }, { once: true, capture: true });
-function dirPref() { try { return localStorage.getItem('haraki.lib.dir') !== '0'; } catch (e) { return true; } }
 function openGame(id, noHash) {
   const g = G[id], e = D.explain[id] || {}; if (!g) return;
   if (STAGE.audio) STAGE.audio.unlock();
@@ -5574,7 +5572,7 @@ function openGame(id, noHash) {
               <button class="play" id="stplay" title="تشغيل/إيقاف">${icon('pause')}</button>
               <div class="grp views" id="stviews"><button data-v="tilt" class="on" title="مائلة">${icon('cube')}<span class="lbl">مائلة</span></button><button data-v="top" title="من فوق">${icon('top')}<span class="lbl">من فوق</span></button><button data-v="side" title="جانبية">${icon('side')}<span class="lbl">جانبية</span></button><button data-v="close" title="قريبة">${icon('focus')}<span class="lbl">قريبة</span></button></div>
               <div class="grp"><button id="storb" title="تدوير تلقائي">${icon('orbit')}</button><button id="stlab" class="on" title="الأسماء والأسهم">${icon('tag')}</button><button id="stspd" title="السرعة">١×</button></div>
-              <div class="grp sp"><button id="stdir" class="${dirPref() ? 'on' : ''}" title="كاميرا المخرج: تقرّب على الحدث وتعيد اللقطات المهمة">${icon('film')}</button><button id="stsnd" class="${STAGE.audio && STAGE.audio.on ? 'on' : ''}" title="المؤثرات الصوتية (صافرة، تصفيق، ركلة..) بدون موسيقى">${icon(STAGE.audio && STAGE.audio.on ? 'sound' : 'mute')}</button><button id="stfs" title="ملء الشاشة">${icon('max')}</button></div>
+              <div class="grp sp"><button id="stsnd" class="${STAGE.audio && STAGE.audio.on ? 'on' : ''}" title="المؤثرات الصوتية (صافرة، تصفيق، ركلة..) بدون موسيقى">${icon(STAGE.audio && STAGE.audio.on ? 'sound' : 'mute')}</button><button id="stfs" title="ملء الشاشة">${icon('max')}</button></div>
             </div>
             <div class="prog" id="stprog"><i></i></div>
           </div>
@@ -5609,7 +5607,7 @@ function openGame(id, noHash) {
 function startStage(g, steps) {
   const c = $('stc'), box = $('sbox');
   const scene = sceneOf(g);
-  const stg = STAGE.create(c, { interactive: true, fit: 46 }); stg.direct = dirPref(); stg.sound = true;
+  const stg = STAGE.create(c, { interactive: true, fit: 46 }); stg.sound = true;
   GV = { id: g.id, st: stg, scene, steps };
   const fit = () => { const r = box.getBoundingClientRect(); stg.size(r.width, r.height); stg.camDirty = true; stg.draw(); };
   GV.ro = new ResizeObserver(fit); GV.ro.observe(box); fit();
@@ -5633,8 +5631,6 @@ function startStage(g, steps) {
   $('storb').onclick = () => { stg.auto = stg.auto ? 0 : 1; $('storb').classList.toggle('on', !!stg.auto); if (!stg.playing) stg.play(); };
   $('stlab').onclick = () => { stg.labels = stg.trails = !stg.labels; $('stlab').classList.toggle('on', stg.labels); stg.draw(); };
   const SPD = [1, .5, 1.5]; $('stspd').onclick = () => { const i = (SPD.indexOf(stg.speed) + 1) % SPD.length; stg.speed = SPD[i]; $('stspd').textContent = ['١×', '½×', '١.٥×'][i]; };
-  $('stdir').onclick = () => { stg.direct = !stg.direct; try { localStorage.setItem('haraki.lib.dir', stg.direct ? '1' : '0'); } catch (e) { } $('stdir').classList.toggle('on', stg.direct);
-    if (!stg.direct) { stg.cam.yaw -= stg._yo || 0; stg._yo = 0; stg._dv = null; } stg.camDirty = true; stg.draw(); toast(stg.direct ? 'كاميرا المخرج شغّالة: تقرّب على الحدث' : 'الكاميرا ثابتة على الملعب كامل'); };
   $('stsnd').onclick = () => { if (!STAGE.audio) return; STAGE.audio.on = !STAGE.audio.on; $('stsnd').classList.toggle('on', STAGE.audio.on); $('stsnd').innerHTML = icon(STAGE.audio.on ? 'sound' : 'mute'); if (STAGE.audio.on) STAGE.audio.play('whistle2', .6); };
   $('stfs').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else box.requestFullscreen && box.requestFullscreen().catch(() => { }); };
   $('gsteps').onclick = e => { const li = e.target.closest('li'); if (!li) return; const i = +li.dataset.i; stg.seek(STAGE.stepStart(scene, n, i) + .02); if (!stg.playing) stg.play(); $('sbox').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
@@ -5715,7 +5711,7 @@ function videoDialog(id) {
     REC = { cancel: false };
     try {
       const cam = GV ? GV.st.cam : null;
-      const blob = await STAGE.record(sceneOf(g), { w, h, title: g.t, hook: e.hook, steps: e.steps || [], outro: `${toolsTxt(g)} · ${rangeS(g.pmin, g.pmax)} لاعب · ${rangeS(g.tmin, g.tmax)} دقائق`, orbit, sound, direct: GV ? GV.st.direct : true, cam: cam ? { yaw: cam.yaw - (GV.st._yo || 0), pitch: cam.pitch, zoom: cam.zoom } : null, onProgress: p => { const b = $('vbar'); if (b) b.firstElementChild.style.width = (p * 100) + '%'; }, cancel: () => REC && REC.cancel });
+      const blob = await STAGE.record(sceneOf(g), { w, h, title: g.t, hook: e.hook, steps: e.steps || [], outro: `${toolsTxt(g)} · ${rangeS(g.pmin, g.pmax)} لاعب · ${rangeS(g.tmin, g.tmax)} دقائق`, orbit, sound, cam: cam ? { yaw: cam.yaw, pitch: cam.pitch, zoom: cam.zoom } : null, onProgress: p => { const b = $('vbar'); if (b) b.firstElementChild.style.width = (p * 100) + '%'; }, cancel: () => REC && REC.cancel });
       if (REC && REC.cancel) return;
       download(blob, `${safeName(g.t)} - مكتبة الألعاب الحركية.${/mp4/.test(blob.type) ? 'mp4' : 'webm'}`);
       $('vmsg').textContent = 'تم! المقطع نزل في مجلد التنزيلات.'; $('vgo').hidden = true;
@@ -5904,9 +5900,9 @@ async function showNext() {
   if (!SHOW.st) { SHOW.st = STAGE.create(c, { labels: false, trails: true, fit: 14, backdrop: 'none', tex: 1024 }); c.onclick = () => openGame(SHOW.cur); }
   c.classList.remove('live'); await new Promise(r => setTimeout(r, 450));
   const r = (box.classList.contains('painted') ? c : box).getBoundingClientRect(); SHOW.st.size(r.width, r.height);
-  const sc = sceneOf(g); SHOW.st.scene = sc; SHOW.st.setView({ yaw: -24 + (SHOW.i % 3) * 14, pitch: 40, zoom: 1.02 }, true);
+  const sc = sceneOf(g); SHOW.st.scene = sc; SHOW.st.setView('tilt', true);
   try { await SHOW.st.load(sc); } catch (e) { }
-  SHOW.cur = id; $('showname').textContent = AR(g.t); SHOW.st.seek(sc.thumbT || 0); SHOW.st.auto = .45; SHOW.st.play(); c.classList.add('live');
+  SHOW.cur = id; $('showname').textContent = AR(g.t); SHOW.st.seek(sc.thumbT || 0); SHOW.st.play(); c.classList.add('live');
   SHOW.t = setTimeout(showNext, 9000);
 }
 $('showcap').onclick = () => SHOW.cur && openGame(SHOW.cur);

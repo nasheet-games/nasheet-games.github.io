@@ -580,6 +580,11 @@ kbd{font:800 .68em var(--body);background:rgba(0,0,0,.12);border:1px solid rgba(
 @media (max-width:760px){.wza .wzk-frame :is(.tgrid,.trows,.su-teams,.u-teams){display:grid!important;grid-template-columns:1fr!important;gap:.6em}.wza .wzk-frame :is(.tgrid,.trows,.su-teams,.u-teams)>*{min-width:0;width:auto!important}.wza .wzk-frame :is(.tgrid,.trows,.su-teams,.u-teams) input{min-width:0;flex:1;width:100%}.wza .wzk-frame .st-vs{display:none}}
 
 #home.wzk{position:fixed!important;inset:0!important;margin:0!important;max-width:none!important;z-index:2}
+#home .wzk-tools > .h-corner{position:static;inset:auto;margin:0}
+#home .wzk-brand .logo{max-width:100%;font-size:1.3em!important;line-height:1.05;color:var(--wzk-ink)}
+#home .wzk-brand .logo small{display:block;font-size:.7em;line-height:1.15}
+#home .wzk-brand .logo::before{display:none!important}
+#home .wzk-pane .trow .em img{display:block;width:100%;height:100%;object-fit:contain}
 .wza .wzk-pane .wza-cols{font-size:.9em}
 .wza .wzk-pane .wza-cols>*{margin-bottom:.3em}.wza .wzk-pane .wza-cols :is(button,.chip){min-height:0!important;padding-block:.2em!important}
 /* وصف خانات صندوق المجرة يلتف لسطرين بدل ما ينقص بـ«…» */
@@ -2455,7 +2460,7 @@ window.WZA = (() => {
   const btn = rx => () => [...document.querySelectorAll('#home .startbar button')].find(b => rx.test(b.textContent));
   WZA.attach({
     screen: '#home', source: '#home .setup-main', wrap: 'renderSetup',
-    brand: () => document.querySelector('#home .setup-side img'), tools: ['#home .h-corner'],
+    brand: () => document.querySelector('#home .setup-side .logo'), tools: ['#home .h-corner'],
     start: btn(/ابدأ/), back: btn(/رجوع/), sum: () => document.querySelector('#home .startbar .sum, #home .startbar span'), admin: '#fold-admin', goText: '▶ انطلقوا',
     steps: [
       { name: 'المسابقة', row: [1, 2], rowCols: 'minmax(0,1.35fr) minmax(0,1fr)', cards: [
