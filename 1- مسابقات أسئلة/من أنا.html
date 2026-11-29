@@ -476,6 +476,16 @@ select option{background:var(--panel);color:var(--ink)}
   .s-foot{flex-wrap:wrap} .s-foot .sum{flex-basis:100%}
   .embgrid{grid-template-columns:repeat(4,52px)}
 }
+
+@media (max-width:900px){
+  .actions .btn{min-inline-size:0;max-inline-size:100%;padding-inline:clamp(12px,4vw,24px);white-space:normal;text-wrap:balance}
+}
+
+@media (min-width:600px) and (max-height:540px) and (orientation:landscape){
+  .catcard .cc-art{height:clamp(40px,13vh,64px)}
+  .catcard .cc-t{padding:5px 9px 7px}
+}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.12s!important}
   .layer.peel{transform:none} .mote{display:none}

@@ -638,6 +638,12 @@ body.lite .gate.intro .scene img{animation:none}
 [data-theme=paper] .reveal .rv-h .lab{color:#9D342B}
 [data-theme=paper] .reveal.ok .rv-h .lab{color:#226440}
 [data-theme=paper] .brand b{filter:none}
+
+@media (max-width:480px){
+  .picks{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pick{gap:5px;padding-inline:6px}
+  .pick b,.pick small{white-space:normal;overflow-wrap:anywhere}
+}
 </style>
 </head>
 <body>

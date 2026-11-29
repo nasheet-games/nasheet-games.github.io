@@ -447,6 +447,13 @@ footer.f .ft-nsh img{height:3rem}
   .show:after{background:linear-gradient(0deg,#1b1048 0%,transparent 30%)}
 }
 @media (min-width:1101px){#uxTabs{display:none}}
+
+@media (min-width:761px) and (max-width:1000px){
+  .top .wrap{gap:8px}
+  .top .sw a,.top .tabs button{padding-inline:.55rem}
+  .top .brand span,.top .sw a span,.top .tacts .lbl{display:none}
+  .top #rnd{padding:.2rem}
+}
 @media (max-width:760px){
   :root{--barh:3.8rem}
   body{font-size:14.5px;padding-bottom:64px}
@@ -643,7 +650,7 @@ footer.f .ft-nsh img{height:3rem}
 <dialog id="editor" aria-labelledby="editTitle"><form id="editForm"><h2 id="editTitle"></h2><p class="hint">عدّل بيانات اللعبة ثم اضغط حفظ. الحقول المعلّمة بـ * مطلوبة.</p><div id="editFields" class="edit-grid"></div><p id="editError" role="alert"></p><div class="edit-actions"><button type="submit" class="btn gold">حفظ اللعبة</button><button type="button" class="btn" id="cancelEdit">إلغاء</button></div></form></dialog>
 <div class="app">
 <header class="top"><div class="wrap">
-  <a class="brand" href="#" id="home"><img id="badge" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt=""><span>الألعاب <b>الحركية</b></span></a>
+  <a class="brand" href="#" id="home" aria-label="مكتبة الألعاب الحركية – الرئيسية"><img id="badge" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt=""><span>الألعاب <b>الحركية</b></span></a>
   <span class="nsh" title="مكتبة الألعاب الحركية جزء من منصة نشيط"><img id="nshLogo" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منصة نشيط"><small>جزء من<b>منصة نشيط</b></small></span>
   <nav class="sw" aria-label="التبديل بين متجر الألعاب ومكتبة الألعاب الحركية"><a href="../متجر الألعاب.html" title="متجر الألعاب"><svg class="ic"><use href="#i-gamepad"/></svg><span>المتجر</span></a><a class="on" href="#" aria-current="page" title="مكتبة الألعاب الحركية"><svg class="ic"><use href="#i-run"/></svg><span>الحركية</span></a></nav>
   <nav class="tabs" id="tabs" aria-label="الأقسام">
@@ -2086,7 +2093,7 @@ function build(game, spec, noPlay) {
   if (game.sec === 'جلسة' && cap.k === 'floor') S.ground = 'carpet';
   if (S._ground) S.ground = S._ground;
   // الحدود
-  let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; const add = (x, z, p = 0) => { x0 = Math.min(x0, x - p); x1 = Math.max(x1, x + p); z0 = Math.min(z0, z - p); z1 = Math.max(z1, z + p); };
+  let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; const add = (x, z, p = 0) => { if (!Number.isFinite(x) || !Number.isFinite(z)) return; x0 = Math.min(x0, x - p); x1 = Math.max(x1, x + p); z0 = Math.min(z0, z - p); z1 = Math.max(z1, z + p); };
   S.actors.forEach(a => { add(a.x, a.z, 16); a.tl.forEach(s => (s.pts || []).forEach(p => add(p[0], p[1], 12))); });
   S.items.forEach(o => add(o.x, o.z, 14)); S.labels.forEach(l => add(l.x, l.z, 6)); S.marks.forEach(m => m.kind === 'measure' ? (add(m.x1, m.z1, 6), add(m.x2, m.z2, 6)) : add(m.x, m.z, 8));
   S.trails.forEach(t => t.pts.forEach(p => add(p[0], p[1], 8)));

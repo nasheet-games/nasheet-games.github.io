@@ -1077,6 +1077,18 @@ body[data-emb=adult] :is(.sk-temo,.wzk-emb)[data-e="⛵"]{--emb:url(data:image/w
 #setup .wzk-adm .rtable{width:100%;margin:.4em 0}
 @media (max-width:760px){.tb-teams{grid-template-columns:1fr!important}.tb-emb{width:4.2em;height:4.2em}.tb-emb .wzk-emb{width:3.6em;height:3.6em}.tb-quick{display:flex;margin:.3em 0 0}}
 
+
+@media (min-width:600px) and (max-height:540px) and (orientation:landscape){
+  .wzk-opts:has(> .wzk-opt:not(.side):nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:.55em}
+  .wzk-opts:has(> .wzk-opt:not(.side):nth-child(4)) > .wzk-opt:not(.side){padding:.4em .55em;gap:.2em}
+  .wzk-opts:has(> .wzk-opt:not(.side):nth-child(4)) > .wzk-opt:not(.side) .art{height:2.2em}
+  .wzk-frame .wzk-opts:has(> .wzk-opt:not(.side):nth-child(4)) > .wzk-opt:not(.side) .ico{font-size:1.6em;max-height:2.2em;max-width:100%}
+}
+
+@media (min-width:761px) and (max-width:940px){
+  .wzk-frame .wzk-st{gap:.35em;padding-inline:.42em}
+  .wzk-frame .wzk-st em{font-size:1.1em;white-space:normal}
+}
 </style>
 <!-- /ui-wizard v1 -->
 <!-- ui-art v2 -->

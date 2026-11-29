@@ -472,6 +472,12 @@ details.more[open]>summary::after{transform:rotate(180deg)}
 .wza .wzk-frame .trow input[type="color"]::-moz-color-swatch{border:0;border-radius:.44rem}
 .wza .wzk-frame :is(.mod,.tgl,.pr,.trow,.tcard){background:var(--wzk-chip)!important;color:var(--wzk-ink)!important;border-color:var(--wzk-edge)!important}.wza .wzk-frame :is(.mod,.tgl).on{border-color:var(--wzk-gold)!important;background:rgba(255,201,60,.12)!important}.wza .wzk-frame :is(.mod,.tgl) :is(b,small,span){color:inherit!important}.wza .wzk-frame :is(.mod,.tgl) small{opacity:.75}
 
+
+@media (min-width:600px) and (max-height:540px) and (orientation:landscape){
+  .wza .wzk-frame .pmodes{grid-template-columns:repeat(4,minmax(0,1fr));gap:.55em}
+  .wza .wzk-frame .pm{min-height:0;padding:.48em .38em}
+  .wza .wzk-frame .pm .pi{font-size:1.35em}
+}
 </style>
 <!-- /ui-wizard v1 -->
 </head>

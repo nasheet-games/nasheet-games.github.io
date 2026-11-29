@@ -421,6 +421,13 @@ body:has(#setup-view:not([hidden])) #footer{display:none}
 .wzk-selchips.mini .wzk-chip{min-height:1.9em;padding:.1em .6em;font-size:.85em}
 .wzk-selchips .wzk-chip:disabled{opacity:.45;cursor:not-allowed;transform:none}
 
+
+@media (min-width:600px) and (max-height:540px) and (orientation:landscape){
+  .wza .wzk-frame .pmodes{grid-template-columns:repeat(4,minmax(0,1fr));gap:.55em}
+  .wza .wzk-frame .pm{padding:.4em .55em;gap:.2em}
+  .wza .wzk-frame .pm .pi{font-size:1.6em}
+  .wza .wzk-frame .pm .pi img{max-height:2.2em;object-fit:contain}
+}
 </style>
 <!-- /ui-wizard v1 -->
 <style>.web-edition-note{grid-column:1/-1;padding:12px 16px;border:1px solid #9baf9d;border-radius:10px;font-size:14px;line-height:1.8;background:#f1f5e9;color:#254332}</style></head>

@@ -779,6 +779,17 @@ details.more[open]>summary::after{transform:rotate(180deg)}
 #setup .wzk-frame .mod small{font-size:.74em;line-height:1.35}
 @media (max-width:760px){#setup .wzk-frame .mods{grid-template-columns:1fr}#setup .wzk-go{font-size:1rem!important;padding:.45em 1em!important}}
 
+
+@media (min-width:600px) and (max-height:540px) and (orientation:landscape){
+  #setup .wzk-frame .pmodes{grid-template-columns:repeat(4,minmax(0,1fr));gap:.55em}
+  #setup .wzk-frame .pm{min-height:0;padding:.48em .38em}
+  #setup .wzk-frame .pm .pi{font-size:1.35em}
+}
+
+@media (min-width:761px) and (max-width:1050px){
+  #setup .wzk-frame .mods{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #setup .wzk-frame .mod > :not(.mi,.sw){min-width:0;overflow-wrap:anywhere}
+}
 </style>
 <!-- /ui-wizard v1 -->
 <!-- ui-art v2 -->
@@ -2703,6 +2714,10 @@ body.sk-live .amb{display:none!important}
 body.sk :is(button,.btn,[role=button]):not(:disabled):active{scale:.96;translate:0 1px}
 @media (prefers-reduced-motion:reduce){body.sk :is(button,.btn,[role=button]):active,body.sk :is(button,.btn,[role=button]):hover{scale:none;translate:none}}
 
+
+body.sk .dlg .egrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,3.25rem),1fr))}
+body.sk .dlg .egrid button{width:100%;max-inline-size:4.25rem;aspect-ratio:1;justify-self:center;min-width:0}
+body.sk .dlg .egrid img{width:100%;height:100%;object-fit:contain}
 </style>
 <script id="sk-js">
 'use strict';
