@@ -778,17 +778,17 @@ details.more[open]>summary::after{transform:rotate(180deg)}
 #setup .wzk-frame .mod small{font-size:.74em;line-height:1.35}
 @media (max-width:760px){#setup .wzk-frame .mods{grid-template-columns:1fr}#setup .wzk-go{font-size:1rem!important;padding:.45em 1em!important}}
 
-
-@media (min-width:600px) and (max-height:540px) and (orientation:landscape){
-  #setup .wzk-frame .pmodes{grid-template-columns:repeat(4,minmax(0,1fr));gap:.55em}
-  #setup .wzk-frame .pm{min-height:0;padding:.48em .38em}
-  #setup .wzk-frame .pm .pi{font-size:1.35em}
-}
-
-@media (min-width:761px) and (max-width:1050px){
-  #setup .wzk-frame .mods{grid-template-columns:repeat(2,minmax(0,1fr))}
-  #setup .wzk-frame .mod > :not(.mi,.sw){min-width:0;overflow-wrap:anywhere}
-}
+
+@media (min-width:600px) and (max-height:540px) and (orientation:landscape){
+  #setup .wzk-frame .pmodes{grid-template-columns:repeat(4,minmax(0,1fr));gap:.55em}
+  #setup .wzk-frame .pm{min-height:0;padding:.48em .38em}
+  #setup .wzk-frame .pm .pi{font-size:1.35em}
+}
+
+@media (min-width:761px) and (max-width:1050px){
+  #setup .wzk-frame .mods{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #setup .wzk-frame .mod > :not(.mi,.sw){min-width:0;overflow-wrap:anywhere}
+}
 </style>
 <!-- /ui-wizard v1 -->
 <!-- ui-art v2 -->
@@ -1070,71 +1070,71 @@ const TYPES = {
 const THEMES = {
   hive: { name: 'تحدي الخلية', sub: 'النحلة والعسل', icon: '🍯', hero: 'bee', color: '#ffa41b', unit: 'كيلو عسل', step: 1, layout: 'hex', cols: 10, pot: ['الجرّة', '🍯'], combo: 3, gap: 8,
     items: [
-      { e: '🐝', n: 'نحلة', t: 'add', v: 1, c: 8, art: 'bee', txt: 'هنيئاً! حصلتم على العسل' },
-      { e: '🐝', n: 'نحلة', t: 'add', v: 2, c: 10, art: 'bee', txt: 'هنيئاً! حصلتم على العسل' },
-      { e: '🐝', n: 'نحلة', t: 'add', v: 3, c: 10, art: 'bee', txt: 'هنيئاً! حصلتم على العسل' },
+      { e: '🐝', n: 'نحلة', t: 'add', v: 1, c: 8.5, art: 'bee', txt: 'هنيئاً! حصلتم على العسل' },
+      { e: '🐝', n: 'نحلة', t: 'add', v: 2, c: 10.5, art: 'bee', txt: 'هنيئاً! حصلتم على العسل' },
+      { e: '🐝', n: 'نحلة', t: 'add', v: 3, c: 10.5, art: 'bee', txt: 'هنيئاً! حصلتم على العسل' },
       { e: '🦋', n: 'الفراشة', t: 'task', v: 5, c: 6, art: 'butterfly', txt: 'تألّقوا بفقرة إبداعية يطلبها المشرف، وإذا نفّذتوها صح تكسبون' },
-      { e: '🐝', n: 'الدبّور', t: 'hit', v: 5, c: 5, art: 'wasp', txt: 'خسارة فادحة في صفوف فريق ثاني تختارونه' },
+      { e: '🐝', n: 'الدبّور', t: 'hit', v: 5, c: 4.25, art: 'wasp', txt: 'خسارة فادحة في صفوف فريق ثاني تختارونه' },
       { e: '🧴', n: 'بف باف', t: 'shield', v: 0, c: 3, art: 'spray', txt: 'يحميكم من لدغة البعوض أو الدبور مرة وحدة' },
       { e: '🪰', n: 'الذبابة', t: 'duel', v: 4, c: 3, art: 'fly', txt: 'فقرة بينية: فرد من كل فريق، والفائز يهدي فريقه' },
-      { e: '🦟', n: 'البعوضة', t: 'sub', v: 3, c: 5, art: 'mosquito', txt: 'للأسف! خسرتم من العسل الشهي' },
+      { e: '🦟', n: 'البعوضة', t: 'sub', v: 3, c: 4.25, art: 'mosquito', txt: 'للأسف! خسرتم من العسل الشهي' },
     ] },
   forest: { name: 'تحدي الغابة', sub: 'لمن التاج؟', icon: '👑', hero: 'lion', color: '#2fb36b', unit: 'نقطة', step: 5, layout: 'regions', cols: 5, pot: ['السلّة', '🧺'], combo: 15, gap: 40,
     regions: [['البحيرة العميقة', '#2aa7c9', 'rg0'], ['الأدغال الشاهقة', '#e0782b', 'rg1'], ['الافتراس المرعب', '#9b4fc4', 'rg2'], ['المرتفعات الخطرة', '#b9a630', 'rg3']],
     items: [
-      { e: '🍃', n: 'أوراق الشجر', t: 'add', v: 10, c: 12, art: 'leaves', txt: 'رزق بسيط من الغابة' },
-      { e: '🍌', n: 'الموز', t: 'add', v: 15, c: 8, art: 'banana', txt: 'وجبة لذيذة للفريق' },
+      { e: '🍃', n: 'أوراق الشجر', t: 'add', v: 10, c: 12.6, art: 'leaves', txt: 'رزق بسيط من الغابة' },
+      { e: '🍌', n: 'الموز', t: 'add', v: 15, c: 8.6, art: 'banana', txt: 'وجبة لذيذة للفريق' },
       { e: '🦅', n: 'النسر', t: 'add', v: 25, c: 4, art: 'eagle', txt: 'النسر يحلّق بفريقكم عالياً' },
       { e: '🦁', n: 'الأسد', t: 'add', v: 40, c: 3, art: 'lion', txt: 'زئير الأسد معكم!' },
       { e: '👑', n: 'تاج الغابة', t: 'add', v: 60, c: 1, art: 'crown', txt: 'لقيتوا التاج! أكبر جائزة في الغابة' },
-      { e: '🦈', n: 'القرش', t: 'hit', v: 20, c: 3, art: 'shark', txt: 'القرش يهجم على فريق تختارونه' },
-      { e: '🐍', n: 'الأفعى', t: 'sub', v: 15, c: 5, art: 'cobra', txt: 'لدغتكم الأفعى!' },
+      { e: '🦈', n: 'القرش', t: 'hit', v: 20, c: 2.6, art: 'shark', txt: 'القرش يهجم على فريق تختارونه' },
+      { e: '🐍', n: 'الأفعى', t: 'sub', v: 15, c: 4.2, art: 'cobra', txt: 'لدغتكم الأفعى!' },
       { e: '🎁', n: 'صندوق اختيار', t: 'again', v: 0, c: 4, art: 'gift', txt: 'افتحوا خانة ثانية الحين' },
     ] },
   baik: { name: 'مسابقة البيك', sub: 'وجبة السعرات', icon: '🍗', hero: 'mealbox', color: '#ef4e3a', unit: 'سعرة', step: 5, layout: 'grid', cols: 7, pot: ['الصينية', '🍱'], combo: 50, gap: 150,
     items: [
       { e: '🍗', n: 'صدر', t: 'add', v: 150, c: 3, art: 'breast', txt: 'أكبر قطعة في الوجبة!' },
       { e: '🍗', n: 'فخذ', t: 'add', v: 100, c: 4, art: 'thigh', txt: 'قطعة دسمة' },
-      { e: '🍗', n: 'رجل', t: 'add', v: 50, c: 5, art: 'drumstick', txt: 'قطعة متوسطة' },
-      { e: '🍗', n: 'جناح', t: 'add', v: 25, c: 6, art: 'wing', txt: 'قطعة خفيفة' },
-      { e: '🍟', n: 'بطاطس', t: 'add', v: 20, c: 2, art: 'fries', txt: 'إضافة مقرمشة' },
-      { e: '🧄', n: 'ثوم', t: 'add', v: 15, c: 2, art: 'garlic', txt: 'صوص الثوم' },
+      { e: '🍗', n: 'رجل', t: 'add', v: 50, c: 4, art: 'drumstick', txt: 'قطعة متوسطة' },
+      { e: '🍗', n: 'جناح', t: 'add', v: 25, c: 5, art: 'wing', txt: 'قطعة خفيفة' },
+      { e: '🍟', n: 'بطاطس', t: 'add', v: 20, c: 1.6, art: 'fries', txt: 'إضافة مقرمشة' },
+      { e: '🧄', n: 'ثوم', t: 'add', v: 15, c: 1.6, art: 'garlic', txt: 'صوص الثوم' },
       { e: '🥫', n: 'كاتشاب', t: 'add', v: 10, c: 2, art: 'ketchup', txt: 'صوص الكاتشاب' },
-      { e: '🌶️', n: 'حرّاق', t: 'top', v: 0, c: 2, art: 'chili', txt: 'خذوا أعلى قطعة سعرات من أي فريق' },
+      { e: '🌶️', n: 'حرّاق', t: 'top', v: 0, c: 4.8, art: 'chili', txt: 'خذوا أعلى قطعة سعرات من أي فريق' },
       { e: '🥣', n: 'كوكتيل', t: 'again', v: 0, c: 2, art: 'cocktail', txt: 'تبديل: افتحوا خانة ثانية بدالها' },
     ] },
   // من العرض الأصلي: تحديات بين الفرق، والأول يفتح خانتين والثاني خانة والباقين ولا شي
   emoji: { name: 'إيموجي', sub: 'صناديق المفاجآت', icon: '😄', hero: 'emo_hero', color: '#1fa3ff', unit: 'نقطة', step: 5, layout: 'grid', cols: 5, pot: ['الصندوق', '🎁'], combo: 5, gap: 10,
     rank: [2, 1, 0, 0, 0, 0], challenges: ['١٠ أعلام دول', '٧ فيسات في دقيقة', 'وزّع الفيسات المناسبة على الطلاب'],
     items: [
-      { e: '😄', n: 'إضافة', t: 'add', v: 5, c: 12, art: 'emo_add', txt: 'زيادة لفريقكم' },
-      { e: '😭', n: 'خصم', t: 'sub', v: 5, c: 4, art: 'emo_sub', txt: 'انخصم من فريقكم' },
-      { e: '😜', n: 'خصم عكسي', t: 'hit', v: 5, c: 4, art: 'emo_hit', txt: 'اختاروا فريق ينخصم منه' },
+      { e: '😄', n: 'إضافة', t: 'add', v: 5, c: 16.6, art: 'emo_add', txt: 'زيادة لفريقكم' },
+      { e: '😭', n: 'خصم', t: 'sub', v: 5, c: 1.8, art: 'emo_sub', txt: 'انخصم من فريقكم' },
+      { e: '😜', n: 'خصم عكسي', t: 'hit', v: 5, c: 1.6, art: 'emo_hit', txt: 'اختاروا فريق ينخصم منه' },
     ] },
   // كراديس: كل فريق يصمّم لوحته بنفسه قبل اللعب (القيم تحت للتوزيع العشوائي بس)
   kardees: { name: 'كراديس', sub: 'كل فريق يصمّم لوحته', icon: '💰', hero: 'chest', color: '#7c4dff', unit: 'نقطة', step: 5, layout: 'grid', cols: 5, perTeam: true, design: true, combo: 50, gap: 0,
     items: [
       { e: '💎', n: 'الجوهرة', t: 'add', v: 200, c: 1, art: 'gem', txt: 'أعلى خانة في اللوحة' },
       { e: '🥇', n: 'ذهبية', t: 'add', v: 150, c: 1, art: 'medal', txt: '' },
-      { e: '💰', n: 'كيس', t: 'add', v: 100, c: 4, art: 'bag', txt: '' },
+      { e: '💰', n: 'كيس', t: 'add', v: 100, c: 3.3, art: 'bag', txt: '' },
       { e: '🪙', n: 'عملات', t: 'add', v: 75, c: 2, art: 'coins', txt: '' },
-      { e: '🪙', n: 'عملات', t: 'add', v: 50, c: 4, art: 'coins', txt: '' },
+      { e: '🪙', n: 'عملات', t: 'add', v: 50, c: 3.3, art: 'coins', txt: '' },
       { e: '🪙', n: 'عملات', t: 'add', v: 30, c: 2, art: 'coins', txt: '' },
       { e: '🪙', n: 'عملات', t: 'add', v: 20, c: 3, art: 'coins', txt: '' },
-      { e: '🧾', n: 'غرامة', t: 'sub', v: 25, c: 1, art: 'fine', txt: '' },
-      { e: '🧾', n: 'غرامة كبيرة', t: 'sub', v: 100, c: 1, art: 'fine', txt: '' },
+      { e: '🧾', n: 'غرامة', t: 'sub', v: 25, c: 1.7, art: 'fine', txt: '' },
+      { e: '🧾', n: 'غرامة كبيرة', t: 'sub', v: 100, c: 1.7, art: 'fine', txt: '' },
       { e: '♟️', n: 'بيدق', t: 'none', v: 0, c: 1, art: 'pawn', txt: 'يا بيدق! ولا شي هالمرة' },
     ] },
   hunt: { name: 'صيد الغابة', sub: 'وش اصطدت؟', icon: '🏹', hero: 'bowhunter', color: '#f4762a', unit: 'نقطة', step: 5, layout: 'round', cols: 10, pot: ['الجعبة', '🎒'], combo: 15, gap: 40,
     items: [
-      { e: '🦌', n: 'غزال', t: 'add', v: 20, c: 7, art: 'gazelle', txt: 'صيدة ممتازة' },
-      { e: '🐇', n: 'أرنب', t: 'add', v: 10, c: 9, art: 'hare', txt: 'صيدة سريعة' },
-      { e: '🦆', n: 'بطة', t: 'add', v: 15, c: 7, art: 'duck', txt: '' },
-      { e: '🦅', n: 'صقر', t: 'add', v: 30, c: 4, art: 'falcon', txt: 'صيدة نادرة!' },
-      { e: '🐟', n: 'سمكة', t: 'add', v: 5, c: 6, art: 'fish', txt: '' },
-      { e: '🦊', n: 'ثعلب', t: 'sub', v: 10, c: 5, art: 'fox', txt: 'الثعلب سرق من صيدكم' },
-      { e: '🐍', n: 'أفعى', t: 'sub', v: 20, c: 4, art: 'viper', txt: 'انتبهوا! لدغة أفعى' },
-      { e: '🐻', n: 'دب', t: 'sub', v: 30, c: 3, art: 'bear', txt: 'هجم عليكم الدب!' },
+      { e: '🦌', n: 'غزال', t: 'add', v: 20, c: 7.8, art: 'gazelle', txt: 'صيدة ممتازة' },
+      { e: '🐇', n: 'أرنب', t: 'add', v: 10, c: 9.8, art: 'hare', txt: 'صيدة سريعة' },
+      { e: '🦆', n: 'بطة', t: 'add', v: 15, c: 7.8, art: 'duck', txt: '' },
+      { e: '🦅', n: 'صقر', t: 'add', v: 30, c: 4.4, art: 'falcon', txt: 'صيدة نادرة!' },
+      { e: '🐟', n: 'سمكة', t: 'add', v: 5, c: 6.4, art: 'fish', txt: '' },
+      { e: '🦊', n: 'ثعلب', t: 'sub', v: 10, c: 3.9, art: 'fox', txt: 'الثعلب سرق من صيدكم' },
+      { e: '🐍', n: 'أفعى', t: 'sub', v: 20, c: 2.9, art: 'viper', txt: 'انتبهوا! لدغة أفعى' },
+      { e: '🐻', n: 'دب', t: 'sub', v: 30, c: 2, art: 'bear', txt: 'هجم عليكم الدب!' },
       { e: '🏹', n: 'سهم إضافي', t: 'again', v: 0, c: 2, art: 'arrow', txt: 'صوّبوا مرة ثانية' },
       { e: '⛺', n: 'خيمة الصياد', t: 'shield', v: 0, c: 2, art: 'tent', txt: 'تحميكم من أول هجوم' },
     ] },
@@ -1142,17 +1142,17 @@ const THEMES = {
   // جديدة (2026-10-30): من تراث الغوص على اللؤلؤ في الخليج
   dive: { name: 'رحلة الغوص', sub: 'لؤلؤ الخليج', icon: '🦪', hero: 'oyster', color: '#00a3c4', unit: 'نقطة', step: 5, layout: 'grid', cols: 11, isNew: true, pot: ['الدّيين', '🧺'], combo: 15, gap: 40,
     items: [
-      { e: '⚪', n: 'قماشة', t: 'add', v: 10, c: 10, art: 'pearl_s', txt: 'لؤلؤ صغير… رزق الغوصة' },
-      { e: '⚪', n: 'لؤلؤة', t: 'add', v: 20, c: 8, art: 'pearl_m', txt: 'لؤلؤة لمّاعة حلوة' },
-      { e: '⚪', n: 'لؤلؤة كبيرة', t: 'add', v: 40, c: 4, art: 'pearl_l', txt: 'صيدة كبيرة!' },
-      { e: '🦪', n: 'الدانة', t: 'add', v: 80, c: 1, art: 'oyster', txt: 'أغلى لؤلؤة في البحر! الجائزة الكبرى' },
-      { e: '🦈', n: 'القرش', t: 'sub', v: 20, c: 4, art: 'shark', txt: 'قرش! اطلعوا بسرعة… وخسرتوا' },
-      { e: '🪼', n: 'قنديل البحر', t: 'sub', v: 10, c: 4, art: 'jelly', txt: 'لسعة قنديل!' },
-      { e: '🦀', n: 'القبقب', t: 'hit', v: 15, c: 3, art: 'crab', txt: 'القبقب يقرص فريق تختارونه' },
-      { e: '🟣', n: 'قنفذ البحر', t: 'sub', v: 5, c: 3, art: 'urchin', txt: 'شوكة قنفذ البحر!' },
-      { e: '⛵', n: 'النوخذة', t: 'again', v: 0, c: 3, art: 'dhow', txt: 'النوخذة يقول: غوصة ثانية!' },
-      { e: '⚖️', n: 'الطوّاش', t: 'steal', v: 20, c: 2, art: 'scale', txt: 'تاجر اللؤلؤ ياخذ لكم من صيد فريق ثاني' },
-      { e: '🪢', n: 'السيب', t: 'shield', v: 0, c: 2, art: 'rope', txt: 'السيب ماسك الحبل: يحميكم من أول خطر' },
+      { e: '⚪', n: 'قماشة', t: 'add', v: 10, c: 13.3, art: 'pearl_s', txt: 'لؤلؤ صغير… رزق الغوصة' },
+      { e: '⚪', n: 'لؤلؤة', t: 'add', v: 20, c: 10.6, art: 'pearl_m', txt: 'لؤلؤة لمّاعة حلوة' },
+      { e: '⚪', n: 'لؤلؤة كبيرة', t: 'add', v: 40, c: 5.3, art: 'pearl_l', txt: 'صيدة كبيرة!' },
+      { e: '🦪', n: 'الدانة', t: 'add', v: 80, c: 1.1, art: 'oyster', txt: 'أغلى لؤلؤة في البحر! الجائزة الكبرى' },
+      { e: '🦈', n: 'القرش', t: 'sub', v: 20, c: 1.4, art: 'shark', txt: 'قرش! اطلعوا بسرعة… وخسرتوا' },
+      { e: '🪼', n: 'قنديل البحر', t: 'sub', v: 10, c: 2, art: 'jelly', txt: 'لسعة قنديل!' },
+      { e: '🦀', n: 'القبقب', t: 'hit', v: 15, c: 1.4, art: 'crab', txt: 'القبقب يقرص فريق تختارونه' },
+      { e: '🟣', n: 'قنفذ البحر', t: 'sub', v: 5, c: 1.9, art: 'urchin', txt: 'شوكة قنفذ البحر!' },
+      { e: '⛵', n: 'النوخذة', t: 'again', v: 0, c: 3.5, art: 'dhow', txt: 'النوخذة يقول: غوصة ثانية!' },
+      { e: '⚖️', n: 'الطوّاش', t: 'steal', v: 20, c: 0.8, art: 'scale', txt: 'تاجر اللؤلؤ ياخذ لكم من صيد فريق ثاني' },
+      { e: '🪢', n: 'السيب', t: 'shield', v: 0, c: 2.7, art: 'rope', txt: 'السيب ماسك الحبل: يحميكم من أول خطر' },
     ] },
 };
 const ORDER = [SOLO];
@@ -1303,17 +1303,25 @@ const estMin = n => Math.max(5, Math.round(n * 40 / 300) * 5);   // تقريبا
 const defPct = k => { const it = itemsOf(k), t = it.reduce((s, x) => s + (+x.c || 0), 0) || 1; return it.map(x => Math.round((+x.c || 0) / t * 1000) / 10); };
 const pctOf = k => { const p = prefs.pct && prefs.pct[k], d = defPct(k); return Array.isArray(p) && p.length === d.length ? p : d; };
 const HARM = ['sub', 'hit', 'top', 'steal'];
-function deck(k, n) {
+// عدد ثابت لكل خانة (الباقي الأكبر): نفس الأرقام اللي يعرضها الإعداد، فالنسبة المعروضة = الفعلية
+function deckCounts(k, n) {
   const it = itemsOf(k); n = Math.max(1, Math.min(80, n || sizeN(k, sizeKey(k))));
   const w = pctOf(k).map(x => Math.max(0, +x || 0)), W = w.reduce((a, b) => a + b, 0);
-  if (!W) return [];
-  const pick = () => { let r = Math.random() * W; for (let i = 0; i < w.length; i++) { r -= w[i]; if (r < 0) return i; } return w.length - 1; };
-  const idx = Array.from({ length: n }, pick);
-  // ضمانات: الجائزة الكبرى تظهر دائماً، وكل عنصر نسبته فوق الصفر يظهر مرة على الأقل إذا الخانات تكفي
-  const live = w.map((x, i) => x > 0 ? i : -1).filter(i => i >= 0);
+  if (!W) return w.map(() => 0);
+  const q = w.map(x => x / W * n), c = q.map(Math.floor);
+  q.map((x, i) => [x - c[i], i]).sort((a, b) => b[0] - a[0] || w[b[1]] - w[a[1]] || a[1] - b[1]).slice(0, n - c.reduce((a, b) => a + b, 0)).forEach(([, i]) => c[i]++);
+  // ضمانات: الجائزة الكبرى تظهر دائماً، وكل عنصر نسبته فوق الصفر يظهر مرة إذا الخانات تكفي — بتبديل داخل نفس الصنف
+  const live = w.map((x, i) => x > 0 ? i : -1).filter(i => i >= 0), bad = i => HARM.includes(it[i].t);
   const top = live.filter(i => it[i].t === 'add').sort((a, b) => (+it[b].v || 0) - (+it[a].v || 0))[0];
   const must = (live.length <= n ? [top, ...live.filter(i => i !== top).sort((a, b) => w[b] - w[a])] : [top]).filter(i => i != null);
-  for (const i of must) if (!idx.includes(i)) { const c = {}; idx.forEach(x => { c[x] = (c[x] || 0) + 1; }); const donor = +Object.keys(c).sort((a, b) => c[b] - c[a])[0]; if (c[donor] > 1) idx[idx.indexOf(donor)] = i; }
+  for (const i of must) if (!c[i]) { const d = live.filter(j => j !== i && bad(j) === bad(i) && c[j] > 1).sort((a, b) => c[b] - c[a])[0]; if (d != null) { c[d]--; c[i]++; } }
+  return c;
+}
+const harmCount = (k, n) => { const it = itemsOf(k), c = deckCounts(k, n); return { h: c.reduce((s, x, i) => s + (HARM.includes(it[i].t) ? x : 0), 0), n: c.reduce((a, b) => a + b, 0) }; };
+function deck(k, n) {
+  const it = itemsOf(k); n = Math.max(1, Math.min(80, n || sizeN(k, sizeKey(k))));
+  const cnt = deckCounts(k, n), idx = [];
+  cnt.forEach((c, i) => { for (let j = 0; j < c; j++) idx.push(i); });
   return shuffle(idx.map(i => { const x = it[i]; return { e: x.e, n: x.n, t: x.t, v: +x.v || 0, txt: x.txt || '', hue: x.hue || '', art: artFor(k, x) }; }));
 }
 const newStats = () => ({ maxStreak: 0, bestGain: 0, maxRun: 0, traps: 0, dealt: 0, worst: 1 });
@@ -1437,18 +1445,18 @@ function renderSetup() {
   show('setup');
 }
 const valTxt = it => it.t === 'add' ? '+' + ar(it.v) : it.t === 'sub' || it.t === 'hit' ? '−' + ar(it.v) : it.v ? ar(it.v) : '';
-function pctSum(k) { const it = itemsOf(k), p = pctOf(k), tot = p.reduce((a, b) => a + (+b || 0), 0) || 1, h = it.reduce((s, x, i) => s + (HARM.includes(x.t) ? +p[i] || 0 : 0), 0), hp = Math.round(h / tot * 100), t = Math.round(tot);
-  return `المجموع ${ar(t)}٪${t !== 100 ? ' (تتوزع بالتناسب)' : ''} · الخانات الضارة ${ar(hp)}٪${hp > 35 ? ' ⚠️ كثيرة' : ''}`; }
+function pctSum(k, N) { const p = pctOf(k), t = Math.round(p.reduce((a, b) => a + (+b || 0), 0)), { h, n } = harmCount(k, N), hp = Math.round(h / (n || 1) * 100);
+  return `المجموع ${ar(t)}٪${t !== 100 ? ' (تتوزع بالتناسب)' : ''} · الخانات الضارة ${ar(h)} من ${ar(n)} (${ar(hp)}٪)${hp > 30 ? ' ⚠️ كثيرة' : ''}`; }
 function pctHTML(k, N) {
   const it = itemsOf(k), p = pctOf(k), tot = p.reduce((a, b) => a + (+b || 0), 0) || 1;
-  return `<div><div class="row" style="justify-content:space-between"><b>🎲 نسب الظهور</b><span class="hint">كل خانة تنسحب بالحظ حسب نسبتها، والجائزة الكبرى مضمونة</span></div>
-    <div class="pgrid">${it.map((x, i) => { const s = artSrc(artFor(k, x)); return `<label class="pr"><span class="pic">${s ? `<img src="${s}" alt="">` : `<span style="filter:${x.hue || 'none'}">${esc(x.e)}</span>`}</span><span class="pn">${esc(x.n)}<small>${valTxt(x)}</small></span><input class="fld" type="number" min="0" max="100" step="1" data-pct="${i}" value="${+(+p[i] || 0).toFixed(1)}" aria-label="نسبة ${esc(x.n)}"><span class="pu">٪</span><small class="px" data-px="${i}" title="العدد المتوقع">≈${ar(Math.round(N * (+p[i] || 0) / tot))}</small></label>`; }).join('')}</div>
-    <div class="row pfoot" style="justify-content:space-between"><span class="hint" id="pct-sum">${pctSum(k)}</span><button class="btn ghost" data-act="pct-reset">↺ النسب الأصلية</button></div></div>`;
+  return `<div><div class="row" style="justify-content:space-between"><b>🎲 نسب الظهور</b><span class="hint">عدد كل خانة في اللوحة ثابت حسب نسبتها، وأماكنها بالحظ. الجائزة الكبرى مضمونة</span></div>
+    <div class="pgrid">${it.map((x, i) => { const s = artSrc(artFor(k, x)); return `<label class="pr"><span class="pic">${s ? `<img src="${s}" alt="">` : `<span style="filter:${x.hue || 'none'}">${esc(x.e)}</span>`}</span><span class="pn">${esc(x.n)}<small>${valTxt(x)}</small></span><input class="fld" type="number" min="0" max="100" step="1" data-pct="${i}" value="${+(+p[i] || 0).toFixed(1)}" aria-label="نسبة ${esc(x.n)}"><span class="pu">٪</span><small class="px" data-px="${i}" title="عددها في اللوحة">×${ar(deckCounts(k, N)[i])}</small></label>`; }).join('')}</div>
+    <div class="row pfoot" style="justify-content:space-between"><span class="hint" id="pct-sum">${pctSum(k, N)}</span><button class="btn ghost" data-act="pct-reset">↺ النسب الأصلية</button></div></div>`;
 }
 function paintPct() {
   const k = prefs.theme, p = pctOf(k), tot = p.reduce((a, b) => a + (+b || 0), 0) || 1, N = sizeN(k, sizeKey(k));
-  $$('[data-px]').forEach(el => { el.textContent = '≈' + ar(Math.round(N * (+p[+el.dataset.px] || 0) / tot)); });
-  const s = $('#pct-sum'); if (s) s.textContent = pctSum(k);
+  const cn = deckCounts(k, N); $$('[data-px]').forEach(el => { el.textContent = '×' + ar(cn[+el.dataset.px] || 0); });
+  const s = $('#pct-sum'); if (s) s.textContent = pctSum(k, N);
 }
 document.addEventListener('input', e => { const el = e.target; if (!el.dataset || el.dataset.pct == null) return; const k = prefs.theme, p = pctOf(k).slice(); p[+el.dataset.pct] = Math.max(0, Math.min(100, +el.value || 0)); prefs.pct = prefs.pct || {}; prefs.pct[k] = p; savePrefs(); paintPct(); });
 document.addEventListener('toggle', e => { const d = e.target; if (d && d.dataset && d.dataset.more) { prefs['open' + d.dataset.more] = d.open; savePrefs(); } }, true);
@@ -1707,7 +1715,7 @@ function runBox() {
   const th = TH(), left = boardOf().filter(x => !x.open).length;
   return `<div class="runbox"><span class="hint">${th.pot ? th.pot[1] + ' ' + th.pot[0] : 'المجموع'} (${G.run.n === 1 ? 'خانة وحدة' : G.run.n === 2 ? 'خانتين' : ar(G.run.n) + ' خانات'})</span><span class="potv">+${ar(G.run.pot)} ${unit()}</span>
     <div class="row">${left ? `<button class="btn acc big" data-act="r-more">🎲 كمّل وافتح ثانية</button>` : ''}<button class="btn gold big" data-act="r-bank" data-primary>✋ اكتفِ وخذها<kbd>Enter</kbd></button></div>
-    <small class="hint">لو كمّلتوا وطلع لكم خصم، يطير اللي في ${th.pot ? th.pot[0] : 'الجرة'}!</small></div>`;
+    <small class="hint">لو كمّلتوا وطلع لكم خصم، يطير اللي في ${th.pot ? th.pot[0] : 'الجرة'}!${left ? ` الباقي: ${ar(boardOf().filter(x => !x.open && HARM.includes(x.t)).length)} خانات ضارة من ${ar(left)}.` : ''}</small></div>`;
 }
 function runPrompt() {
   const r = overlay(`${artSrc(BRAND.pot) ? `<img class="pot-ico" src="${artSrc(BRAND.pot)}" alt="">` : `<div style="font-size:4rem;line-height:1">${TH().pot ? TH().pot[1] : '🎲'}</div>`}<h3>${esc(cur().n)}: كمّل أو اكتفِ؟</h3>${runBox()}`, 'reveal', false);
@@ -2713,10 +2721,10 @@ body.sk-live .amb{display:none!important}
 body.sk :is(button,.btn,[role=button]):not(:disabled):active{scale:.96;translate:0 1px}
 @media (prefers-reduced-motion:reduce){body.sk :is(button,.btn,[role=button]):active,body.sk :is(button,.btn,[role=button]):hover{scale:none;translate:none}}
 
-
-body.sk .dlg .egrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,3.25rem),1fr))}
-body.sk .dlg .egrid button{width:100%;max-inline-size:4.25rem;aspect-ratio:1;justify-self:center;min-width:0}
-body.sk .dlg .egrid img{width:100%;height:100%;object-fit:contain}
+
+body.sk .dlg .egrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,3.25rem),1fr))}
+body.sk .dlg .egrid button{width:100%;max-inline-size:4.25rem;aspect-ratio:1;justify-self:center;min-width:0}
+body.sk .dlg .egrid img{width:100%;height:100%;object-fit:contain}
 </style>
 <script id="sk-js">
 'use strict';
