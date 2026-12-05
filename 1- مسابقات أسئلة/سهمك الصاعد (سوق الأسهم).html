@@ -1048,7 +1048,7 @@ const CARDS = {
 const CARD_KEYS = Object.keys(CARDS);
 const MAX_OPS = 2;   // في كل فرصة تداول: عمليتين شراء وعمليتين بيع بالكثير (من المسابقة الأصلية)
 const PREF_KEY = 'sahm.prefs.v2', GAME_KEY = 'sahm.game.v2';
-const PREF_DEF = { teamCount: 3, names: [], embs: [], colors: [], cash: 10000, price: 100, qTime: 30, tTime: 90, mode: 'seq', src: ['enc', 'orig', 'econ'], surprise: .3, rounds: 4, cards: 2, events: true, hints: false, adv: false, coCount: 8, coNames: {}, sound: true, pmode: 'classic', lvl: 'mid', stage: 'ثانوي', news: true, tips: true, rescue: true, wager: true, bets: true, vol: 1, open1: false, open2: false };
+const PREF_DEF = { teamCount: 3, names: [], embs: [], colors: [], cash: 10000, price: 100, qTime: 30, tTime: 90, mode: 'seq', src: ['enc', 'orig', 'econ'], surprise: .3, luck: 'mid', rounds: 4, cards: 2, events: true, hints: false, adv: false, coCount: 8, coNames: {}, sound: true, pmode: 'classic', lvl: 'mid', stage: 'ثانوي', news: true, tips: true, rescue: true, wager: true, bets: true, vol: 1, open1: false, open2: false };
 /* ترحيل إعدادات النسخة السابقة (sahm.prefs.v1) أول مرة */
 function loadPrefs() {
   const p = Store.get(PREF_KEY, null); if (p) return Object.assign({}, PREF_DEF, p);
@@ -1196,7 +1196,7 @@ function newGame() {
   const T = teamList(), secs = prefs.coCount === 6 ? CO6 : CO8;
   G = {
     v: 2, round: 0, rounds: prefs.rounds, phase: 'closed', over: false, asked: [], newsUsed: [], frozen: {}, halt: null, ix: [10000],
-    opts: { cash: prefs.cash, price: prefs.price, qTime: prefs.qTime, tTime: prefs.tTime, mode: prefs.mode, surprise: prefs.surprise, rounds: prefs.rounds, cards: prefs.cards, events: prefs.events, hints: prefs.hints, src: [...prefs.src], news: prefs.news, tips: prefs.tips, rescue: prefs.rescue, wager: prefs.wager, bets: prefs.bets, vol: prefs.vol, lvl: prefs.lvl, stage: prefs.stage },
+    opts: { cash: prefs.cash, price: prefs.price, qTime: prefs.qTime, tTime: prefs.tTime, mode: prefs.mode, surprise: prefs.surprise, luck: prefs.luck, sn: surpN(prefs.rounds, prefs.teamCount, prefs.surprise), rounds: prefs.rounds, cards: prefs.cards, events: prefs.events, hints: prefs.hints, src: [...prefs.src], news: prefs.news, tips: prefs.tips, rescue: prefs.rescue, wager: prefs.wager, bets: prefs.bets, vol: prefs.vol, lvl: prefs.lvl, stage: prefs.stage },
     teams: T.map(t => ({ ...t, cash: prefs.cash, hold: {}, cards: [], tip: null, know: null, hedge: false, dblDiv: false, rescues: 0, blocked: false,
       st: { right: 0, wrong: 0, streak: 0, best: 0, hard: 0, wager: 0, divTot: 0, bestQ: 0, ranks: [], worths: [prefs.cash] } })),
     cos: secs.concat(prefs.adv ? ['gold', 'sukuk'] : []).map((sec, i) => { const p = sec === 'sukuk' ? prefs.price : Math.max(5, Math.round(prefs.price * CO_DEF[sec][2] * rr(.9, 1.1))); return { id: 'c' + i, sec, n: coName(sec), c: CO_DEF[sec][1], price: p, fv: p, p0: p, ref: p, open: p, hist: [], born: 0 }; }),
@@ -1230,6 +1230,7 @@ function renderSetup() {
       <div class="mods">${MODS.map(([k, ic, nm, ds]) => `<button class="mod ${prefs[k] ? 'on' : ''}" data-act="set" data-k="${k}" data-v="${!prefs[k]}" aria-pressed="${!!prefs[k]}"><span class="mi">${ic}</span><span><b>${nm}</b><small>${ds}</small></span><span class="tsw"></span></button>`).join('')}</div>
       <div class="opt"><span class="lbl">🃏 بطاقات القوى لكل فريق</span>${segBtns('cards', [0, 2, 3], v => v ? v : 'بدون')}</div>
       <div class="opt"><span class="lbl">🎁 مفاجآت بعد الإجابة الصحيحة</span>${segBtns('surprise', [0, .15, .3, .5], v => ({ 0: 'بدون', .15: 'قليلة', .3: 'متوسطة', .5: 'كثيرة' })[v])}</div>
+      ${luckRowHTML()}
       <div class="opt"><span class="lbl">🌊 تقلّب السوق</span>${segBtns('vol', [.7, 1, 1.4], v => ({ .7: 'هادئ', 1: 'عادي', 1.4: 'متقلب' })[v])}</div>
       <div class="opt"><span class="lbl">🎯 طريقة اللعب</span>${segBtns('mode', ['seq', 'fast'], v => v === 'seq' ? 'المتتالي' : 'الأسرع')}</div>
       <div class="opt"><span class="lbl">💰 رأس المال لكل فريق</span>${segBtns('cash', [1000, 5000, 10000, 50000], money)}</div>
@@ -1454,16 +1455,40 @@ function afterQ(ti) {
 /* ==========================================================================
    8) المفاجآت الخمس (من المسابقة الأصلية)
    ========================================================================== */
+/* «مستوى الحظ»: طقم مفاجآت دقيق لكل لعبة — الضار (⛔ و📉) هادئ ≈١٠٪ · متوسط ≈١٧٪ · مجنون ≈٣٠٪، والعدّ الظاهر في الإعداد من نفس الدالة */
+const LUCKL = [['calm', '🌤️', 'هادئ', .10], ['mid', '⚖️', 'متوسط', .17], ['wild', '🌪️', 'مجنون', .30]];
+const lrCounts = (ws, total) => { const s = ws.reduce((a, b) => a + b, 0) || 1, ex = ws.map(w => w * total / s), c = ex.map(Math.floor); let rest = total - c.reduce((a, b) => a + b, 0); ex.map((x, i) => [x - c[i], i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).forEach(([, i]) => { if (rest > 0) { c[i]++; rest--; } }); return c; };
+function surpN(rounds, teams, f) { const e = (rounds || 6) * teams * .6 * f; return e < 15 ? 10 : e < 25 ? 20 : 30; }
+function surpCounts(level, n) {
+  const T = (LUCKL.find(x => x[0] === level) || LUCKL[1])[3], h = Math.round(T * n);
+  const hi = SURPRISES.map((x, i) => x.bad ? i : -1).filter(i => i >= 0), gi = SURPRISES.map((x, i) => x.bad ? -1 : i).filter(i => i >= 0);
+  const c = SURPRISES.map(() => 0);
+  lrCounts(hi.map(i => SURPRISES[i].w), h).forEach((v, j) => { c[hi[j]] = v; });
+  lrCounts(gi.map(i => SURPRISES[i].w), n - h).forEach((v, j) => { c[gi[j]] = v; });
+  return { h, n, counts: c };
+}
+function surpDeck(level, n) {
+  const d = []; surpCounts(level, n).counts.forEach((c, i) => { for (let j = 0; j < c; j++) d.push(i); });
+  for (let i = d.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [d[i], d[j]] = [d[j], d[i]]; }
+  return d;
+}
+function luckRowHTML() {
+  if (!prefs.surprise) return `<div class="opt"><span class="lbl">🎲 مستوى الحظ <span class="hint">· المفاجآت مقفلة، فما فيه حظ يضرّ</span></span></div>`;
+  const n = surpN(prefs.rounds, prefs.teamCount, prefs.surprise), { h } = surpCounts(prefs.luck, n), lv = prefs.luck;
+  return `<div class="opt"><span class="lbl">🎲 مستوى الحظ <span class="hint">· المفاجآت الضارة ${h} من ${n} (${Math.round(h * 100 / n)}٪)</span></span><div class="seg">${LUCKL.map(([id, e, nm, T]) => `<button class="chip ${lv === id ? 'on' : ''}" data-act="set" data-k="luck" data-v="${id}" aria-pressed="${lv === id}" title="المفاجآت الضارة تقريباً ${Math.round(T * 100)}٪">${e} ${nm}</button>`).join('')}</div></div>
+      <div class="opt"><span class="hint">الضارة: ⛔ خلل النظام و📉 هبوط التلاعب. تقلّب السوق والأخبار جزء من الدرس وما تُحسب هنا.</span></div>`;
+}
 const SURPRISES = [
-  { w: 2, e: '⛔', n: 'خلل في النظام', run: t => { t.blocked = true; Snd.alarm(); return `${esc(t.n)} ما يقدرون يبيعون ولا يشترون هالمرة`; } },
-  { w: 2, e: '📉', n: 'هبوط مفاجئ بسبب تلاعب', run: () => { const c = rnd(stocks()), f = rr(.15, .3); c.price = Math.max(1, Math.round(c.price * (1 - f))); c.fv *= 1 - f; Snd.down(); return `سهم ${esc(c.n)} نزل ${Math.round(f * 100)}٪`; } },
+  { w: 2, bad: 1, e: '⛔', n: 'خلل في النظام', run: t => { t.blocked = true; Snd.alarm(); return `${esc(t.n)} ما يقدرون يبيعون ولا يشترون هالمرة`; } },
+  { w: 2, bad: 1, e: '📉', n: 'هبوط مفاجئ بسبب تلاعب', run: t => { const held = stocks().filter(x => t.hold[x.id] > 0); if (!held.length) { const v = Math.max(10, Math.round(t.cash * .05 / 10) * 10); t.cash -= v; Snd.down(); return `${esc(t.n)} ما عندهم أسهم تنزل، فدفعوا غرامة تدقيق ${money(v)}`; } const c = rnd(held), f = rr(.15, .3); c.price = Math.max(1, Math.round(c.price * (1 - f))); c.fv *= 1 - f; Snd.down(); return `سهم ${esc(c.n)} نزل ${Math.round(f * 100)}٪`; } },
   { w: 2, e: '🚀', n: 'صعود مفاجئ بسبب صفقة تجارية', run: () => { const c = rnd(stocks()), f = rr(.15, .3); c.price = Math.round(c.price * (1 + f)); c.fv *= 1 + f; Snd.up(); return `سهم ${esc(c.n)} طار ${Math.round(f * 100)}٪`; } },
   { w: 1.5, e: '💰', n: 'خطأ في النظام لصالحكم: منحة مالية', run: t => { const v = Math.round(Math.max(G.opts.cash * .1, t.cash * .2) / 10) * 10; t.cash += v; Snd.cash(); FX.burst(50); return `${esc(t.n)} +${money(v)} 💵`; } },
   { w: 1.5, e: '🎁', n: 'خطأ في النظام لصالحكم: منحة أسهم', run: t => { const c = rnd(stocks()), q = Math.max(1, Math.round(G.opts.cash * .15 / c.price)); t.hold[c.id] = (t.hold[c.id] || 0) + q; Snd.cash(); return `${esc(t.n)} حصلوا ${q} سهم في ${esc(c.n)}`; } },
 ];
 function surprise(ti, then) {
-  const t = G.teams[ti], tot = SURPRISES.reduce((s, x) => s + x.w, 0); let r = Math.random() * tot, X = SURPRISES[0];
-  for (const x of SURPRISES) { r -= x.w; if (r < 0) { X = x; break; } }
+  const t = G.teams[ti];
+  if (!G.sdeck || !G.sdeck.length) G.sdeck = surpDeck(G.opts.luck || 'mid', G.opts.sn || 10);
+  const X = SURPRISES[G.sdeck.pop()];
   const msg = X.run(t); saveGame(); renderCos(); renderTeams();
   overlay(`<div class="center"><div class="lbl">مفاجأة!</div><div class="big-e shake">${X.e}</div><h3>${X.n}</h3><div class="res">${msg}</div><button class="btn gold big" data-act="cont">كمّل ←<kbd>Enter</kbd></button></div>`, 'sm');
   cont(then);

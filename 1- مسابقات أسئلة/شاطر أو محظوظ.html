@@ -1286,9 +1286,9 @@ const DEFAULT_REWARDS = [
   { id: 'add10',   name: 'إضافة 10 نقاط',          icon: '🎁', type: 'add',    val: 10,   hold: 'now',  w: { l1: 10, l2: 4, l3: 2 } },
   { id: 'add100',  name: 'إضافة 100 نقطة',         icon: '💰', type: 'add',    val: 100,  hold: 'now',  w: { l1: 4,  l2: 3, l3: 3 } },
   { id: 'add1000', name: 'إضافة 1000 نقطة',        icon: '🏆', type: 'add',    val: 1000, hold: 'now',  w: { l1: 2,  l2: 3, l3: 3 } },
-  { id: 'sub10',   name: 'خصم 10 نقاط',          icon: '😕', type: 'sub',    val: 10,   hold: 'now',  w: { l1: 4,  l2: 2, l3: 1 } },
-  { id: 'sub100',  name: 'خصم 100 نقطة',         icon: '😬', type: 'sub',    val: 100,  hold: 'now',  w: { l1: 5,  l2: 3, l3: 4 } },
-  { id: 'sub1000', name: 'خصم 1000 نقطة',        icon: '🌪️', type: 'sub',    val: 1000, hold: 'now',  w: { l1: 0,  l2: 1, l3: 3 } },
+  { id: 'sub10',   name: 'خصم 10 نقاط',          icon: '😕', type: 'sub',    val: 10,   hold: 'now',  w: { l1: 8,  l2: 4, l3: 2 } },
+  { id: 'sub100',  name: 'خصم 100 نقطة',         icon: '😬', type: 'sub',    val: 100,  hold: 'now',  w: { l1: 4,  l2: 3, l3: 2 } },
+  { id: 'sub1000', name: 'خصم 1000 نقطة',        icon: '🌪️', type: 'sub',    val: 1000, hold: 'now',  w: { l1: 0,  l2: 1, l3: 2 } },
   { id: 'arrows',  name: 'الأسهم الدوارة',    icon: '🔄', type: 'double', val: 0,    hold: 'now',  w: { l1: 3,  l2: 3, l3: 3 } },
   { id: 'barq',    name: 'البرق',             icon: '⚡', type: 'strike', val: 200,  hold: 'ask',  w: { l1: 1,  l2: 4, l3: 4 } },
   { id: 'ban',     name: 'إشارة المنع',       icon: '🚫', type: 'ban',    val: 2,    hold: 'ask',  w: { l1: 1,  l2: 3, l3: 2 } },
@@ -2015,7 +2015,9 @@ const CARDS = {
 };
 const CARD_KEYS = Object.keys(CARDS);
 const HYPE_RW = ['sub1000', 'barq', 'ban', 'fire', 'nuclear'];
-const HARM_TYPES = ['sub', 'strike', 'steal', 'blast', 'ban'];
+const HARM_TYPES = ['sub'];   // يضر صاحبه بالحظ وحده؛ البرق/النيران/المنع/السرقة أسلحة ضد الغير
+const WEAPON_TYPES = ['strike', 'steal', 'blast', 'ban'];
+const selfHarm = r => HARM_TYPES.includes(r.type);
 
 const PLAY_MODES = [
   ['classic', '🎯', 'كلاسيكي', 'سؤال واختيارات وباب حظ أساسي، بدون بطاقات قوى.', { cards: false, luckHype: false, catchup: false, wrongPenalty: false, finale: false }, { level: 'mid' }],
@@ -2060,10 +2062,49 @@ function sizeRounds(id) {
   return s[2];
 }
 const rBaseW = r => !r.on || (!prefs.luckHype && HYPE_RW.includes(r.id)) ? 0 : Object.values(r.w || {}).reduce((a, b) => a + (+b || 0), 0);
+// «مستوى الحظ»: نسبة بطاقات الخصم (الضارة على صاحبها) من المجموعة — الباقي يحافظ على أوزانه النسبية
+const LUCK = [['calm', '🌤️', 'هادئ', .10], ['mid', '⚖️', 'متوسط', .17], ['wild', '🌪️', 'مجنون', .30]];
+const luckT = () => (LUCK.find(x => x[0] === prefs.luck) || LUCK[1])[3];
+const luckOf = () => prefs.rwPct ? '' : (LUCK.some(x => x[0] === prefs.luck) ? prefs.luck : 'mid');
 function defRwPct() {
-  const ws = db.rewards.map(rBaseW), tot = ws.reduce((a, b) => a + b, 0) || 1;
+  let ws = db.rewards.map(rBaseW);
+  const Hs = ws.reduce((a, w, i) => a + (selfHarm(db.rewards[i]) ? w : 0), 0), Gs = ws.reduce((a, b) => a + b, 0) - Hs, T = luckT();
+  if (Hs > 0 && Gs > 0) ws = ws.map((w, i) => selfHarm(db.rewards[i]) ? w * T / Hs : w * (1 - T) / Gs);
+  const tot = ws.reduce((a, b) => a + b, 0) || 1;
   return Object.fromEntries(db.rewards.map((r, i) => [r.id, Math.round(ws[i] / tot * 1000) / 10]));
 }
+// عدد بطاقات كل مكافأة في المجموعة (n بطاقة): أكبر باقٍ، والضار بالضبط round(n × حصّته)، وكل مكافأة مفعّلة ≥ ١ لو فيه مجال
+function rwCounts(rewards, pct, n) {
+  const live = rewards.filter(r => (+pct[r.id] || 0) > 0), out = {};
+  if (!live.length) return out;
+  const w = live.map(r => +pct[r.id]), bad = live.map(selfHarm);
+  const W = w.reduce((a, b) => a + b, 0), Wh = w.reduce((a, x, i) => a + (bad[i] ? x : 0), 0);
+  const H = Wh === 0 ? 0 : Wh === W ? n : Math.round(n * Wh / W), c = live.map(() => 0);
+  const share = (cls, tot) => {
+    const ix = live.map((_, i) => i).filter(i => bad[i] === cls); if (!ix.length || tot <= 0) return;
+    const Wc = ix.reduce((a, i) => a + w[i], 0), q = ix.map(i => tot * w[i] / Wc);
+    ix.forEach((i, j) => { c[i] = Math.floor(q[j]); });
+    const left = tot - ix.reduce((a, i) => a + c[i], 0);
+    ix.map((i, j) => [i, q[j] - Math.floor(q[j])]).sort((a, b) => b[1] - a[1] || w[b[0]] - w[a[0]] || a[0] - b[0]).slice(0, left).forEach(([i]) => { c[i]++; });
+  };
+  share(true, H); share(false, n - H);
+  const topIdx = live.map((r, i) => [r, i]).filter(([r]) => r.type === 'add').sort((a, b) => (+b[0].val || 0) - (+a[0].val || 0)).map(x => x[1])[0];
+  if (n >= live.length) for (const m of [topIdx, ...live.map((_, i) => i).filter(i => i !== topIdx)]) {
+    if (m == null || c[m]) continue;
+    let d = -1; live.forEach((_, i) => { if (bad[i] === bad[m] && c[i] > 1 && (d < 0 || c[i] > c[d])) d = i; });
+    if (d >= 0) { c[d]--; c[m]++; }
+  }
+  live.forEach((r, i) => { out[r.id] = c[i]; });
+  return out;
+}
+const rwN = () => Math.max(12, 3 * sizeRounds(prefs.size) * prefs.teamCount);   // ٣ أبواب لكل دور
+function rwStat() {
+  const n = rwN(), c = rwCounts(db.rewards, rwPctOf(), n);
+  let h = 0, wp = 0; db.rewards.forEach(r => { const k = c[r.id] || 0; if (selfHarm(r)) h += k; else if (WEAPON_TYPES.includes(r.type)) wp += k; });
+  return { c, h, wp, n, p: Math.round(h * 100 / (n || 1)) };
+}
+const luckSeg = kind => { const cur = luckOf(), seg = kind === 'wzk';
+  return `<div class="luckrow"><span class="${seg ? 'wzk-lbl' : 'muted u-hint'}">مستوى الحظ</span><div class="${seg ? 'wzk-seg' : 'seg'}">${LUCK.map(([id, e, nm]) => `<button type="button" class="${seg ? 'wzk-chip ' : ''}${cur === id ? 'on' : ''}" data-act="luck" data-v="${id}" aria-pressed="${cur === id}">${e} ${nm}</button>`).join('')}</div></div>`; };
 function rwPctOf() {
   const d = defRwPct(), p = prefs.rwPct;
   if (!p || typeof p !== 'object') return d;
@@ -2071,9 +2112,8 @@ function rwPctOf() {
 }
 function rwPctSummary() {
   const p = rwPctOf(), tot = db.rewards.reduce((a, r) => a + (+p[r.id] || 0), 0) || 1;
-  const harm = db.rewards.reduce((a, r) => a + (HARM_TYPES.includes(r.type) ? (+p[r.id] || 0) : 0), 0);
-  const hp = Math.round(harm / tot * 100), t = Math.round(tot);
-  return `المجموع ${t}٪${t !== 100 ? ' (تتوزع بالتناسب)' : ''} · الضارة ${hp}٪${hp > 35 ? ' ⚠️ كثيرة' : ''} · الجائزة الكبرى مضمونة`;
+  const st = rwStat(), t = Math.round(tot);
+  return `${t !== 100 ? `المجموع ${t}٪ (تتوزع بالتناسب) · ` : ''}تضرّ صاحبها ${st.h} من ${st.n} بطاقة (${st.p}٪)${st.p > 35 ? ' ⚠️ كثيرة' : ''}${luckOf() ? '' : ' — نسب مخصّصة'} · الأسلحة ضد الغير ${st.wp} (ما تنحسب) · الجائزة الكبرى مضمونة`;
 }
 
 if (!prefs.pmode) {
@@ -2086,7 +2126,7 @@ if (!prefs.pmode) {
 prefs = Object.assign({
   size: 'm', level: 'mid', stage: 1, catMode: 'auto', withOrig: false,
   cards: { del2: false, x2: false, peek: false },
-  luckHype: false, catchup: false, finale: false, turnMode: 'seq',
+  luckHype: false, catchup: false, finale: false, turnMode: 'seq', luck: 'mid',
   open1: false, open2: false,
 }, prefs);
 if (!SIZES.some(x => x[0] === prefs.size)) prefs.size = 'm';
@@ -2272,11 +2312,12 @@ function renderSetup() {
          return `<button class="cat-card ${on ? 'sel' : ''}" style="--i:${i}" data-act="cat" data-id="${c.id}" aria-pressed="${on}"><span class="tick">✓</span><span class="ico">${esc(c.icon)}</span><span class="nm">${esc(c.name)}<span class="meta">${cnt} سؤال</span></span></button>`; }).join('')}</div>`
     : `<div class="u-row"><span class="muted u-note">اللعبة تسحب تلقائياً من جميع الفئات المناسبة لمرحلة «${AGES[prefs.stage]}» (${pool.length} سؤال).</span><label class="u-orig"><button class="switch ${prefs.withOrig ? 'on' : ''}" data-act="toggle" data-k="withOrig" role="switch" aria-checked="${!!prefs.withOrig}"></button><span>🎲 ضمّن أسئلة البرنامج الأصلي 2005</span></label></div>`;
 
-  const pct = rwPctOf(), totP = db.rewards.reduce((a, r) => a + (+pct[r.id] || 0), 0) || 1;
+  const pct = rwPctOf(), cnt = rwCounts(db.rewards, pct, rwN());
   const rwHtml = `<div class="u-rwbox">
     <div class="u-h"><b>🍀 نسب ظهور أبواب الحظ</b><span class="muted u-hint" id="pct-sum">${rwPctSummary()}</span><button class="btn ghost sm" data-act="pct-reset">↺ النسب الأصلية</button></div>
-    <div class="pgrid">${db.rewards.map(r => { const v = +(pct[r.id] || 0).toFixed(1), exp = Math.round(N * v / totP);
-      return `<label class="pr ${HARM_TYPES.includes(r.type) ? 'harm' : ''}"><span class="pic">${esc(r.icon)}</span><span class="pn">${esc(r.name)}<small>${esc(rShortVal(r))}</small></span><input class="field u-pct" type="number" min="0" max="100" step="1" data-rpct="${r.id}" value="${v}" aria-label="نسبة ${esc(r.name)}"><span class="pu">٪</span><small class="px" data-rpx="${r.id}" title="العدد المتوقع">≈${exp}</small></label>`; }).join('')}</div>
+    ${luckSeg('seg')}
+    <div class="pgrid">${db.rewards.map(r => { const v = +(pct[r.id] || 0).toFixed(1), exp = cnt[r.id] || 0;
+      return `<label class="pr ${HARM_TYPES.includes(r.type) ? 'harm' : ''}"><span class="pic">${esc(r.icon)}</span><span class="pn">${esc(r.name)}<small>${esc(rShortVal(r))}</small></span><input class="field u-pct" type="number" min="0" max="100" step="1" data-rpct="${r.id}" value="${v}" aria-label="نسبة ${esc(r.name)}"><span class="pu">٪</span><small class="px" data-rpx="${r.id}" title="عدد بطاقاتها في المجموعة (المجموعة)">×${exp}</small></label>`; }).join('')}</div>
   </div>`;
 
   const more = `<details class="card more" data-more="1" ${prefs.open1 ? 'open' : ''}><summary><b>⚙️ إعدادات إضافية</b><span class="muted u-hint">الفئات · نسب الحظ · بطاقات القوى · المؤقت · الدور · المظهر · الصوت</span></summary><div class="more-in">
@@ -2321,7 +2362,7 @@ function paintCats() { renderSetup(); }
 function renderStartBar() { if (cur === 'setup') renderSetup(); }
 function paintRwPct() {
   const pct = rwPctOf(), tot = db.rewards.reduce((a, r) => a + (+pct[r.id] || 0), 0) || 1, N = sizeRounds(prefs.size) * prefs.teamCount;
-  $$('[data-rpx]').forEach(el => { el.textContent = '≈' + Math.round(N * (+pct[el.dataset.rpx] || 0) / tot); });
+  { const cnt = rwCounts(db.rewards, pct, rwN()), lo = luckOf(); $$('[data-rpx]').forEach(el => { el.textContent = '×' + (cnt[el.dataset.rpx] || 0); }); $$('[data-act="luck"]').forEach(b => { const on = b.dataset.v === lo; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
   const s = $('#pct-sum'); if (s) s.textContent = rwPctSummary();
   const mName = prefs.pmode === 'custom' ? 'مخصص' : PLAY_MODES.find(x => x[0] === prefs.pmode)[2];
   const tag = $('#setup-body .u-card .u-h');
@@ -2359,22 +2400,10 @@ function buildGamePool(raw, levels, levelMode) {
 }
 
 function buildRwDeck(rewards, pct, count) {
-  const live = rewards.filter(r => (+pct[r.id] || 0) > 0);
-  if (!live.length) return [];
-  const ws = live.map(r => +pct[r.id] || 0), W = ws.reduce((a, b) => a + b, 0) || 1;
-  const pick = () => { let x = Math.random() * W; for (let i = 0; i < live.length; i++) { x -= ws[i]; if (x <= 0) return i; } return live.length - 1; };
-  const n = Math.max(12, count || 24), idx = Array.from({ length: n }, pick);
-  // ضمانات العدالة: الجائزة الكبرى تظهر دائماً، وكل مكافأة نسبتها > 0 تظهر مرة على الأقل
-  const topIdx = live.map((r, i) => [r, i]).filter(([r]) => r.type === 'add').sort((a, b) => (+b[0].val || 0) - (+a[0].val || 0)).map(x => x[1])[0];
-  const must = [topIdx, ...live.map((_, i) => i).filter(i => i !== topIdx)].filter(i => i != null).slice(0, n);
-  for (const m of must) {
-    if (!idx.includes(m)) {
-      const cnt = {}; idx.forEach(x => { cnt[x] = (cnt[x] || 0) + 1; });
-      const donor = +Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
-      if (cnt[donor] > 1) idx[idx.indexOf(donor)] = m;
-    }
-  }
-  return shuffle(idx.map(i => live[i].id));
+  // مجموعة دقيقة: أعداد أكبر باقٍ (نفس دالة الإعداد rwCounts) ثم خلط — لا سحب مستقل
+  const n = Math.max(12, count || 24), c = rwCounts(rewards, pct, n), ids = [];
+  rewards.forEach(r => { for (let k = 0; k < (c[r.id] || 0); k++) ids.push(r.id); });
+  return shuffle(ids);
 }
 
 function startGame() {
@@ -2401,7 +2430,7 @@ function startGame() {
       finale: !!prefs.finale, turnMode: prefs.turnMode || 'seq', rwPct: pct,
     },
     levels, rewards, pool,
-    rwDeck: buildRwDeck(rewards, pct, totalQ * 3),
+    rwDeck: buildRwDeck(rewards, pct, totalQ * 3), rwDeckLen: Math.max(12, totalQ * 3),
     catNames: Object.fromEntries(db.cats.map(c => [c.id, `${c.icon} ${c.name}`])),
   };
   shown = G.teams.map(t => t.score); Q = null; LK = null; busy = false;
@@ -2558,26 +2587,26 @@ function answer(i, timeout) {
 }
 
 /* ---------- باب الحظ ---------- */
-function drawReward(lid, excludeIds = []) {
+function drawReward(lid, excludeIds = [], noHarm = false) {
   const pct = (G.opts && G.opts.rwPct) || null;
   let all = G.rewards.filter(r => r.on !== false && (pct ? (+pct[r.id] || 0) > 0 : (r.w[lid] || 0) > 0));
   if (!all.length) return null;
   const sub = all.filter(r => !excludeIds.includes(r.id));
   if (sub.length) all = sub;
-  if (Array.isArray(G.rwDeck) && G.rwDeck.length) {
-    const idx = G.rwDeck.findIndex(id => all.some(r => r.id === id));
-    if (idx >= 0) { const [id] = G.rwDeck.splice(idx, 1); return all.find(r => r.id === id); }
+  if (noHarm) { const safe = all.filter(r => !selfHarm(r)); if (safe.length) all = safe; }   // دفعة المتأخر: بطاقة الخصم تتأجل ولا تُحذف
+  if (pct) {
+    // الأبواب = أقرب بطاقات في المجموعة؛ المكرر داخل الدور يبقى في مكانه للأدوار القادمة فالأعداد ثابتة
+    const take = () => { const ix = (G.rwDeck || []).findIndex(id => all.some(r => r.id === id)); if (ix < 0) return null; const [id] = G.rwDeck.splice(ix, 1); return all.find(r => r.id === id); };
+    let r = take();
+    if (!r) { G.rwDeck = (G.rwDeck || []).concat(buildRwDeck(G.rewards, pct, G.rwDeckLen || 30)); r = take(); }   // خلصت: مجموعة دقيقة جديدة
+    if (r) return r;
   }
-  const weightOf = r => {
-    const base = pct ? (+pct[r.id] || 0) : (r.w[lid] || 0);
-    return isLast(G.turn) && rgood(r) ? base * 1.5 : base;
-  };
-  const tot = all.reduce((a, r) => a + weightOf(r), 0); if (!tot) return all[0];
-  let x = Math.random() * tot; for (const r of all) { x -= weightOf(r); if (x <= 0) return r; } return all[all.length - 1];
+  const tot = all.reduce((a, r) => a + (pct ? (+pct[r.id] || 0) : (r.w[lid] || 0)), 0); if (!tot) return all[0];
+  let x = Math.random() * tot; for (const r of all) { x -= pct ? (+pct[r.id] || 0) : (r.w[lid] || 0); if (x <= 0) return r; } return all[all.length - 1];
 }
 function toLuck() {
   const lid = G.levels[Q.li].id, li = Q.li, rs = [];
-  for (let k = 0; k < 3; k++) { const r = drawReward(lid, rs.map(x => x && x.id)); if (r) rs.push(r); }
+  for (let k = 0; k < 3; k++) { const r = drawReward(lid, rs.map(x => x && x.id), k === 2 && isLast(G.turn)); if (r) rs.push(r); }
   Q = null;
   if (!rs.length) { toast('لا توجد مكافآت مفعّلة'); return endTurn(false); }
   while (rs.length < 3) rs.push(rs[0]);
@@ -3064,6 +3093,7 @@ const A = {
   },
   'card-opt': el => { const k = el.dataset.k; prefs.cards = prefs.cards || {}; prefs.cards[k] = !prefs.cards[k]; fixMode(); savePrefs(); renderSetup(); Snd.pop(); },
   'pct-reset': () => { delete prefs.rwPct; fixMode(); savePrefs(); renderSetup(); Snd.pop(); },
+  luck: el => { prefs.luck = el.dataset.v; delete prefs.rwPct; fixMode(); savePrefs(); renderSetup(); Snd.pop(); },
   'cats-all': () => { prefs.cats = db.cats.map(c => c.id); savePrefs(); renderSetup(); Snd.pop(); },
   'cats-none': () => { prefs.cats = []; savePrefs(); renderSetup(); Snd.pop(); },
   'cats-random': () => { prefs.cats = shuffle(db.cats.filter(c => c.id !== 'orig')).slice(0, Math.min(6, db.cats.length)).map(c => c.id); savePrefs(); renderSetup(); Snd.pop(); },
@@ -3431,9 +3461,9 @@ window.WZK = (() => {
       + `</div>` + WZK.card(2, 'الفئات', `<div class="wzk-seg">${[['auto', '🎲 تلقائي', 'من كل الفئات'], ['pick', '✋ أختار بنفسي', `${db.cats.length} فئة`]].map(([v, l, s]) => `<button type="button" class="wzk-chip col ${prefs.catMode === v ? 'on' : ''}" data-act="uopt" data-k="catMode" data-v="${v}">${l}<small>${s}</small></button>`).join('')}</div>${cats}`, { side: `<span class="wzk-tag">${pool.length} سؤال جاهز</span>` });
   }
   function s3() {
-    const pct = rwPctOf(), totP = db.rewards.reduce((a, r) => a + (+pct[r.id] || 0), 0) || 1, n = N();
-    const rw = db.rewards.map(r => { const v = +(pct[r.id] || 0).toFixed(1), exp = Math.round(n * v / totP); return `<label class="sh-rw ${HARM_TYPES.includes(r.type) ? 'harm' : ''}"><span class="ic">${esc(r.icon)}</span><span class="nm">${esc(r.name)}<small>${esc(rShortVal(r))}</small></span><input class="field u-pct" type="number" min="0" max="100" step="1" data-rpct="${r.id}" value="${v}" aria-label="نسبة ${esc(r.name)}"><span class="u">٪</span><small class="px" data-rpx="${r.id}">≈${exp}</small></label>`; }).join('');
-    return WZK.card(2, 'أبواب الحظ', `<div class="sh-rws">${rw}</div><p class="wzk-hint" style="margin:.6em 0 0"><span id="pct-sum">${rwPctSummary()}</span> <button type="button" class="sh-lnk" data-act="pct-reset">↺ النسب الأصلية</button></p>`, { hint: 'بعد كل إجابة صحيحة يختار الفريق باباً؛ هذه نسبة ظهور كل مفاجأة خلف الأبواب (الأحمر = ضار).' })
+    const pct = rwPctOf(), cnt = rwCounts(db.rewards, pct, rwN());
+    const rw = db.rewards.map(r => { const v = +(pct[r.id] || 0).toFixed(1), exp = cnt[r.id] || 0; return `<label class="sh-rw ${HARM_TYPES.includes(r.type) ? 'harm' : ''}"><span class="ic">${esc(r.icon)}</span><span class="nm">${esc(r.name)}<small>${esc(rShortVal(r))}</small></span><input class="field u-pct" type="number" min="0" max="100" step="1" data-rpct="${r.id}" value="${v}" aria-label="نسبة ${esc(r.name)}"><span class="u">٪</span><small class="px" data-rpx="${r.id}" title="عدد بطاقاتها في المجموعة">×${exp}</small></label>`; }).join('');
+    return WZK.card(2, 'أبواب الحظ', `${luckSeg('wzk')}<div class="sh-rws" style="margin-top:.7em">${rw}</div><p class="wzk-hint" style="margin:.6em 0 0"><span id="pct-sum">${rwPctSummary()}</span> <button type="button" class="sh-lnk" data-act="pct-reset">↺ النسب الأصلية</button></p>`, { hint: 'بعد كل إجابة صحيحة يختار الفريق باباً من ٣. الأحمر = يخصم من صاحبه بالحظ؛ أما البرق والنيران والمنع فأسلحة يستعملها ضد غيره وما تنحسب ضارة.' })
       + `<div class="wzk-row" style="--cols:minmax(0,1.3fr) minmax(0,1fr)">`
       + WZK.card(2, 'القوانين', `<div class="wzk-tgs">${tg('luckHype', '🔥', 'مفاجآت الحظ الكبرى', 'النيران والقنبلة والمنع وخصم ١٠٠٠')}${tg('catchup', '🆙', 'دفعة المتأخر', 'الأخير يكسب +٥٠٪ وحظاً أفضل')}${tg('wrongPenalty', '➖', 'خصم الخطأ', 'نصف نقاط المستوى')}${tg('finale', '🏁', 'جولة الحسم', 'سؤال رهان ختامي')}</div>`)
       + WZK.card(2, 'بطاقات القوى والرصيد', `<div class="wzk-seg">${CARD_KEYS.map(k => `<button type="button" class="wzk-chip col ${prefs.cards && prefs.cards[k] ? 'on' : ''}" data-act="card-opt" data-k="${k}" aria-pressed="${!!(prefs.cards && prefs.cards[k])}" title="${esc(CARDS[k].tip)}">${CARDS[k].short}</button>`).join('')}</div>

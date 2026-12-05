@@ -1136,6 +1136,15 @@ function totalPct() {
   return +BOXES.reduce((s, b) => s + Math.max(0, +(prefs.pct?.[b.k] ?? DEF_PCT[b.k]) || 0), 0).toFixed(1);
 }
 // الضار من الصندوق الفعلي (نفس buildBoxCounts اللي يبني اللعبة) — فالرقم المعروض = اللي يصير
+// «مستوى الحظ»: الضار كله يصير T من المجموع والنافع الباقي، وكل خانة تحافظ على وزنها داخل صنفها
+const LUCK = [['calm', '🌤️', 'هادئ', .10], ['mid', '⚖️', 'متوسط', 0], ['wild', '🌪️', 'مجنون', .30]];
+function luckPct(T) {
+  const Hd = BOXES.reduce((s, b) => s + (HARMFUL_KEYS.has(b.k) ? DEF_PCT[b.k] : 0), 0), Gd = BOXES.reduce((s, b) => s + (HARMFUL_KEYS.has(b.k) ? 0 : DEF_PCT[b.k]), 0);
+  if (!T) return { ...DEF_PCT };
+  return Object.fromEntries(BOXES.map(b => [b.k, Math.round(DEF_PCT[b.k] * (HARMFUL_KEYS.has(b.k) ? T * 100 / Hd : (100 - T * 100) / Gd) * 10) / 10]));
+}
+function luckOf() { const p = prefs.pct || DEF_PCT; for (const [id, , , T] of LUCK) { const q = luckPct(T); if (BOXES.every(b => Math.abs(q[b.k] - (+(p[b.k] ?? DEF_PCT[b.k]) || 0)) < .05)) return id; } return ''; }
+function luckRow() { const cur = luckOf(); return `<div class="seg-row luckrow" style="display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;margin:.3rem 0 .5rem"><b style="font-size:.9rem">مستوى الحظ:</b>${LUCK.map(([id, e, nm, T]) => `<button class="chip ${cur === id ? 'on' : ''}" data-act="luck" data-v="${id}" aria-pressed="${cur === id}" title="${T ? 'الخانات الضارة تقريباً ' + Math.round(T * 100) + '٪' : 'الافتراضي: الخانات الضارة بين ١٥ و٢٠٪'}">${e} ${nm}</button>`).join('')}${cur ? '' : '<span class="hint">نسب مخصّصة</span>'}</div>`; }
 function boxTally() { const ks = buildBoxCounts(prefs.boxN), c = {}; ks.forEach(k => { c[k] = (c[k] || 0) + 1; }); return { c, n: ks.length, h: ks.filter(k => HARMFUL_KEYS.has(k)).length }; }
 function harmfulPct() { const t = boxTally(); return Math.round(t.h * 100 / (t.n || 1)); }
 function buildBoxCounts(boxN, pctMap) {
@@ -1391,6 +1400,7 @@ function renderSetup() {
                 <span class="lbl" style="font-weight:800">🎁 نسب ظهور صندوق المجرة (${prefs.boxN} خانة)</span>
                 <span class="hint">المجموع: <b>${totP}%</b> · الضار: <b style="color:${harmP > 30 ? 'var(--bad)' : 'inherit'}">${boxTally().h} من ${boxTally().n} (${harmP}%)</b> ${harmP > 30 ? '⚠️ مرتفع' : ''} <button class="chip" data-act="pct-reset" style="font-size:.78rem;padding:.12em .55em">↺ افتراضي</button></span>
               </div>
+              ${luckRow()}
               <div class="pct-grid">
                 ${BOXES.map(b => {
                   const p = +(prefs.pct?.[b.k] ?? DEF_PCT[b.k]) || 0;
@@ -2049,6 +2059,7 @@ const ACT = {
   tog(el) { prefs[el.dataset.k] = !prefs[el.dataset.k]; syncMode(); renderSetup(); Snd.pop(); },
   'tog-pw'(el) { prefs.pwOn = prefs.pwOn || {}; prefs.pwOn[el.dataset.k] = !prefs.pwOn[el.dataset.k]; syncMode(); renderSetup(); Snd.pop(); },
   pct(el) { const k = el.dataset.k, d = +el.dataset.d; prefs.pct = prefs.pct || { ...DEF_PCT }; prefs.pct[k] = Math.max(0, Math.min(60, +((prefs.pct[k] ?? DEF_PCT[k]) + d).toFixed(1))); syncMode(); renderSetup(); Snd.tick(); },
+  luck(el) { const L = LUCK.find(x => x[0] === el.dataset.v); prefs.pct = luckPct(L ? L[3] : 0); syncMode(); renderSetup(); Snd.pop(); },
   'pct-reset'() { prefs.pct = { ...DEF_PCT }; syncMode(); renderSetup(); Snd.pop(); toast('↺ عادت نسب الصندوق للوضع الافتراضي'); },
   'q-editor'() { openQEditor(); },
   'ed-add'() { addCustomQ(); },

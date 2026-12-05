@@ -1594,6 +1594,24 @@ const sizeN = (k, s) => { const f = (SIZES.find(x => x[0] === s) || SIZES[1])[2]
 const estMin = n => Math.max(5, Math.round(n * 40 / 300) * 5);   // تقريباً ٤٠ ثانية لكل خانة مع سؤالها
 const defPct = k => { const it = itemsOf(k), t = it.reduce((s, x) => s + (+x.c || 0), 0) || 1; return it.map(x => Math.round((+x.c || 0) / t * 1000) / 10); };
 const pctOf = k => { const p = prefs.pct && prefs.pct[k], d = defPct(k); return Array.isArray(p) && p.length === d.length ? p : d; };
+// «مستوى الحظ»: هادئ/متوسط/مجنون — يعيد توزيع النسب: الضار كله يصير T من المجموع، والنافع الباقي، وكل خانة تحافظ على وزنها داخل صنفها
+const LUCK = [['calm', '🌤️', 'هادئ', .10], ['mid', '⚖️', 'متوسط', 0], ['wild', '🌪️', 'مجنون', .30]];
+function luckPct(k, T) {
+  const it = itemsOf(k), d = defPct(k), bad = i => HARM.includes(it[i].t);
+  const Hd = d.reduce((s, x, i) => s + (bad(i) ? x : 0), 0), Gd = d.reduce((s, x, i) => s + (bad(i) ? 0 : x), 0);
+  if (!T || !Hd || !Gd) return d;
+  return d.map((x, i) => Math.round(x * (bad(i) ? T * 100 / Hd : (100 - T * 100) / Gd) * 10) / 10);
+}
+function luckOf(k) {
+  const p = prefs.pct && prefs.pct[k]; if (!Array.isArray(p)) return 'mid';
+  for (const [id, , , T] of LUCK) { const q = luckPct(k, T); if (q.length === p.length && q.every((x, i) => Math.abs(x - (+p[i] || 0)) < .05)) return id; }
+  return '';
+}
+function luckHTML(k, N) {
+  if (!itemsOf(k).some(x => HARM.includes(x.t))) return '';
+  const cur = luckOf(k), { h, n } = harmCount(k, N);
+  return `<div class="row luckrow" style="justify-content:space-between;flex-wrap:wrap;gap:.4rem;margin-top:.7rem"><b>مستوى الحظ <span class="hint">· الخانات الضارة ${ar(h)} من ${ar(n)} (${ar(Math.round(h * 100 / (n || 1)))}٪)${cur ? '' : ' — نسب مخصّصة'}</span></b><div class="row">${LUCK.map(([id, e, nm, T]) => `<button class="chip ${cur === id ? 'on' : ''}" data-act="luck" data-v="${id}" aria-pressed="${cur === id}" title="${T ? 'الخانات الضارة تقريباً ' + ar(Math.round(T * 100)) + '٪' : 'الافتراضي: الخانات الضارة بين ١٥ و٢٠٪'}">${e} ${nm}</button>`).join('')}</div></div>`;
+}
 const HARM = ['sub', 'hit', 'top', 'steal'];
 // عدد ثابت لكل خانة (الباقي الأكبر): نفس الأرقام اللي يعرضها الإعداد، فالنسبة المعروضة = الفعلية
 function deckCounts(k, n) {
@@ -1717,7 +1735,7 @@ function renderSetup() {
   const size = th.lanes ? `<div class="card"><b>الفكرة</b><div style="margin-top:.6rem">${lanesHow()}</div></div>`
     : th.design ? `<div class="card"><div class="row" style="justify-content:space-between"><b>حجم اللعبة <span class="hint">· خانات كل فريق</span></b><div class="row">${[12, 16, 20, 25].map(v => `<button class="chip ${KD.cells === v ? 'on' : ''}" data-act="kd-set" data-k="cells" data-v="${v}">${ar(v)}</button>`).join('')}</div></div>
         <p class="hint" style="margin:.5rem 0 0;line-height:1.8">قبل اللعب، كل فريق يوزّع نقاطه على خاناته بنفسه: أرقام، فراغات، غرامات، بيدق، «امنعك تلعب»، أو «افتح مربع من عندك».</p></div>`
-    : `<div class="card"><div class="row" style="justify-content:space-between"><b>حجم اللعبة</b><span class="hint">اختر حسب وقتك</span></div><div class="sizes">${SIZES.map(([id, nm]) => { const c = sizeN(k, id); return `<button class="sz ${sz === id ? 'on' : ''}" data-act="size" data-v="${id}" aria-pressed="${sz === id}"><b>${nm}</b><span>${ar(c)} خانة</span><small>≈ ${ar(estMin(c))} دقيقة</small></button>`; }).join('')}</div></div>`;
+    : `<div class="card"><div class="row" style="justify-content:space-between"><b>حجم اللعبة</b><span class="hint">اختر حسب وقتك</span></div><div class="sizes">${SIZES.map(([id, nm]) => { const c = sizeN(k, id); return `<button class="sz ${sz === id ? 'on' : ''}" data-act="size" data-v="${id}" aria-pressed="${sz === id}"><b>${nm}</b><span>${ar(c)} خانة</span><small>≈ ${ar(estMin(c))} دقيقة</small></button>`; }).join('')}</div>${luckHTML(k, sizeN(k, sz))}</div>`;
   // ٢) إعدادات إضافية
   const kdMore = th.design ? `<div class="row" style="justify-content:space-between"><b>نقاط كل فريق يوزّعها</b><div class="row">${[[0, 'بدون حد'], [1000, ar(1000)], [1150, ar(1150)], [1500, ar(1500)]].map(([v, l]) => `<button class="chip ${KD.budget === v ? 'on' : ''}" data-act="kd-set" data-k="budget" data-v="${v}">${l}</button>`).join('')}</div></div>
         <div class="row" style="justify-content:space-between"><b>مين يفتح لوحة الفريق؟</b><div class="row"><button class="chip ${KD.mode === 'others' ? 'on' : ''}" data-act="kd-set" data-k="mode" data-v="others">الفرق الثانية</button><button class="chip ${KD.mode === 'own' ? 'on' : ''}" data-act="kd-set" data-k="mode" data-v="own">الفريق نفسه</button></div></div>
@@ -1749,6 +1767,7 @@ function paintPct() {
   const k = prefs.theme, p = pctOf(k), tot = p.reduce((a, b) => a + (+b || 0), 0) || 1, N = sizeN(k, sizeKey(k));
   const cn = deckCounts(k, N); $$('[data-px]').forEach(el => { el.textContent = '×' + ar(cn[+el.dataset.px] || 0); });
   const s = $('#pct-sum'); if (s) s.textContent = pctSum(k, N);
+  const lr = $('.luckrow'); if (lr) lr.outerHTML = luckHTML(k, N);
 }
 document.addEventListener('input', e => { const el = e.target; if (!el.dataset || el.dataset.pct == null) return; const k = prefs.theme, p = pctOf(k).slice(); p[+el.dataset.pct] = Math.max(0, Math.min(100, +el.value || 0)); prefs.pct = prefs.pct || {}; prefs.pct[k] = p; savePrefs(); paintPct(); });
 document.addEventListener('toggle', e => { const d = e.target; if (d && d.dataset && d.dataset.more) { prefs['open' + d.dataset.more] = d.open; savePrefs(); } }, true);
@@ -2391,6 +2410,7 @@ const ACT = {
   pmode(el) { const m = PLAY_MODES.find(x => x[0] === el.dataset.m); if (!m) return; prefs.mode = m[0]; Object.assign(prefs.mods, m[4]); if (m[5]) prefs.size[prefs.theme] = m[5]; savePrefs(); renderSetup(); Snd.pop(); },
   size(el) { prefs.size[prefs.theme] = el.dataset.v; savePrefs(); renderSetup(); Snd.pop(); },
   'pct-reset'() { delete prefs.pct[prefs.theme]; savePrefs(); renderSetup(); Snd.pop(); },
+  luck(el) { const k = prefs.theme, L = LUCK.find(x => x[0] === el.dataset.v); prefs.pct = prefs.pct || {}; if (!L || !L[3]) delete prefs.pct[k]; else prefs.pct[k] = luckPct(k, L[3]); savePrefs(); renderSetup(); Snd.pop(); },
   auto(el) { prefs.autoTurn = el.dataset.v === '1'; savePrefs(); renderSetup(); },
   'edit-items': editItems,
   start() { THEMES[prefs.theme].design ? kdDesign(0, false) : newGame(prefs.theme); },

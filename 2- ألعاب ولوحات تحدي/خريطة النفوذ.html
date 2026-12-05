@@ -1833,13 +1833,13 @@ const EVENTS = {
   storm: { icon: '🌊', name: 'عاصفة بحرية', desc: 'الطرق البحرية مقفلة هالجولة: ما فيه توسّع ولا هجوم عبر البحر.' },
   spoils: { icon: '💰', name: 'غنائم الحرب', desc: 'كل أرض تاخذها بالهجوم هالجولة تعطيك ورقة نفوذ.', cards: 1 },
   build: { icon: '🧱', name: 'زمن البناء', desc: 'التحصين هالجولة بدون سؤال.', forts: 1 },
-  rally: { icon: '📯', name: 'النفير العام', desc: 'التعادل في المعارك هالجولة لصالح المهاجم.' },
+  rally: { icon: '📯', name: 'النفير العام', desc: 'التعادل في المعارك هالجولة لصالح المهاجم.', bad: 1 },
   calm: { icon: '🕊️', name: 'هدنة عامة', desc: 'ممنوع الهجوم هالجولة: توسّعوا وحصّنوا.', free: 1 },
   blitz: { icon: '⚡', name: 'الكرّ والفرّ', desc: 'اللي يفوز بهجوم هالجولة ياخذ دور ثاني على طول.' },
-  siege: { icon: '🪨', name: 'زمن المنجنيق', desc: 'الحصون ما تحمي هالجولة: كل هجوم كأنه بالمنجنيق.', forts: 1 },
+  siege: { icon: '🪨', name: 'زمن المنجنيق', desc: 'الحصون ما تحمي هالجولة: كل هجوم كأنه بالمنجنيق.', forts: 1, bad: 1 },
   scholars: { icon: '📜', name: 'مجلس العلماء', desc: 'كل إجابة ثقافية صحيحة هالجولة تعطيك ورقة نفوذ.', cards: 1 },
   caravan: { icon: '🐪', name: 'قافلة تجارية', desc: 'كل فريق ياخذ ورقة نفوذ الحين.', cards: 1, now: 1 },
-  quake: { icon: '🌋', name: 'زلزال', desc: 'كل فريق عنده حصون ينهدم له حصن واحد عشوائي.', forts: 1, now: 1 },
+  quake: { icon: '🌋', name: 'زلزال', desc: 'كل فريق عنده حصون ينهدم له حصن واحد عشوائي.', forts: 1, now: 1, bad: 1 },
 };
 const EDGE = 2 / 3; // أفضلية الحصن: المهاجم يفوز إذا كان فرقه أقل من ثلثي فرق المدافع
 const CARD_KEYS = Object.keys(CARDS);
@@ -2126,7 +2126,30 @@ const CROWN = (x, y, s = 1) => `<path class="crown" transform="translate(${x} ${
 // إعداد كل حدث: مفعّل؟ مدته بالجولات، وكثرته (وزن القرعة)، ويتكرر في نفس اللعبة أو مرة وحدة
 const EV_DEF = { on: true, dur: 1, w: 2, rep: true };
 const EV_W = [[1, 'نادر'], [2, 'عادي'], [4, 'كثير']];
-const defEvs = () => ({ on: true, chance: 100, start: 2, cfg: {}, custom: [] });
+const defEvs = () => ({ on: true, chance: 100, start: 2, luck: 'mid', cfg: {}, custom: [] });
+const EV_LUCK = [['calm', '🌤️', 'هادئ', .08, .13, .10], ['mid', '⚖️', 'متوسط', .15, .20, .175], ['wild', '🌪️', 'مجنون', .27, .33, .30]];
+// «مستوى الحظ»: خطة الأحداث تُبنى مرة وحدة للعبة كلها (نفس الدالة تعرض الرقم في الإعداد وتبني الخطة): الجولات الضارة h من n جولة فيها حدث
+// الضار = زلزال/منجنيق/نفير عام (تضرّ بدون اختيار الفريق). الأحداث المخصّصة تُعدّ غير ضارة. الزلزال يُحسب ضارًا لأنه يهدم حصنًا لمن عنده حصون (ويحتاج الحصون مفعّلة)
+function evPool(E, forts, cards) {
+  let bad = 0, good = 0;
+  for (const e of evList(E)) { if (!evCfg(E, e.k).on || (e.forts && !forts) || (e.cards && !cards)) continue; if (e.bad) bad++; else good++; }
+  return { bad, good };
+}
+function evCounts(E, rounds, forts, cards) {
+  const R = Math.max(0, rounds - E.start + 1), n = Math.round(R * E.chance / 100), P = evPool(E, forts, cards);
+  const L = EV_LUCK.find(x => x[0] === (E.luck || 'mid')) || EV_LUCK[1];
+  let h = Math.round(L[5] * n); const lo = Math.ceil(L[3] * n - 1e-9), hi = Math.floor(L[4] * n + 1e-9);
+  if (lo <= hi && (h < lo || h > hi)) h = Math.abs(lo - L[5] * n) < Math.abs(hi - L[5] * n) ? lo : hi;
+  if (!P.bad) h = 0; else if (!P.good) h = n;
+  return { R, n, h };
+}
+// خطة اللعبة: مصفوفة لكل جولة من from إلى آخر جولة: 'h' حدث ضار، 'g' حدث نافع/محايد، 0 بلا حدث (تتوزع عشوائيًا بعدد دقيق)
+function evPlanBuild(E, rounds, forts, cards, from) {
+  from = Math.max(E.start, from || 0);
+  const { R, n, h } = evCounts({ ...E, start: from }, rounds, forts, cards);
+  const kinds = shuffle([...Array(h).fill('h'), ...Array(n - h).fill('g'), ...Array(R - n).fill(0)]);
+  return { from, a: kinds };
+}
 const evCfg = (E, k) => Object.assign({}, EV_DEF, E.cfg && E.cfg[k]);
 const evList = E => [...Object.entries(EVENTS).map(([k, e]) => ({ k, ...e })), ...((E && E.custom) || []).map(c => ({ k: c.id, icon: c.icon, name: c.name, desc: c.desc, custom: 1 }))];
 const evDef = k => evList(G.opt.evs).find(e => e.k === k);
@@ -2190,13 +2213,20 @@ function roundEvent(r) {
     if (e) { announce(e.icon, `مستمر: ${e.name}`, `باقي ${plural(left, 'جولة', 'جولات')}`, { color: '#f3d98f', ms: 2400 }); return; }
   }
   G.ev = null; G.evUsed = G.evUsed || [];
-  if (Math.random() * 100 >= E.chance) { feed('🎴 جولة هادية: ما فيه حدث'); announce('🎴', 'جولة هادية', 'ما فيه حدث هالجولة', { ms: 1800 }); return; }
-  const fit = noRepeat => evList(E).filter(e => {
+  // خطة دقيقة للعبة (تنحفظ مع اللعبة): كم جولة فيها حدث وكم منها ضار — تتبنى مرة وحدة، وتتجدد بنفس الدقة لو زادت الجولات أو جاءت لعبة محفوظة قديمة
+  let PL = G.evPlan;
+  if (!PL || r < PL.from || r - PL.from >= PL.a.length) PL = G.evPlan = evPlanBuild(E, Math.max(G.rounds, r), fortsOn(), !!G.opt.cards, r);
+  const fit = (noRepeat, bad) => evList(E).filter(e => {
     const c = evCfg(E, e.k);
-    return c.on && (!noRepeat || e.k !== G.evLast) && (c.rep || !G.evUsed.includes(e.k)) && (!e.cards || G.opt.cards) && (!e.forts || fortsOn()) && (!e.free || G.own.some(o => o < 0)) && (e.k !== 'quake' || G.fort.some(Boolean));
+    return c.on && !!e.bad === bad && (!noRepeat || e.k !== G.evLast) && (c.rep || !G.evUsed.includes(e.k)) && (!e.cards || G.opt.cards) && (!e.forts || fortsOn()) && (!e.free || G.own.some(o => o < 0)) && (e.k !== 'quake' || G.fort.some(Boolean));
   });
-  let ok = fit(true); if (!ok.length) ok = fit(false); // إذا ما بقى غير الحدث السابق، يتكرر
-  if (!ok.length) return;
+  const pick = bad => { let o = fit(true, bad); if (!o.length) o = fit(false, bad); return o; }; // إذا ما بقى غير الحدث السابق، يتكرر
+  const ix = r - PL.from; let kind = PL.a[ix], ok = kind ? pick(kind === 'h') : [];
+  if (kind === 'h' && !ok.length) { // ما فيه ضار ينفع الحين (مثلاً زلزال وما بُني حصن): نأجّل الضار لجولة لاحقة بدل ما نضيّعه
+    const j = PL.a.findIndex((v, i) => i > ix && v !== 'h');
+    if (j >= 0) { const v = PL.a[j]; PL.a[j] = 'h'; PL.a[ix] = kind = v; ok = v ? pick(false) : []; } else { PL.a[ix] = kind = 'g'; ok = pick(false); }
+  }
+  if (!ok.length) { feed('🎴 جولة هادية: ما فيه حدث'); announce('🎴', 'جولة هادية', 'ما فيه حدث هالجولة', { ms: 1800 }); return; }
   let x = Math.random() * ok.reduce((s, e) => s + evCfg(E, e.k).w, 0), e = ok[ok.length - 1];
   for (const o of ok) { x -= evCfg(E, o.k).w; if (x < 0) { e = o; break; } }
   const c = evCfg(E, e.k), dur = e.now ? 1 : c.dur;
@@ -2401,6 +2431,8 @@ function renderSetup(keep = true) {
           <div class="mini-row"><button class="chipb${S.forts.cap ? ' on' : ''}" style="--cc:var(--gold)" data-act="fcap">👑 العواصم تبدأ محصّنة</button></div>` : '<span class="muted">مقفلة</span>'}</div>
         <div class="rc${S.evs.on ? '' : ' off'}"><div class="rc-t">🎴 الأحداث</div>${S.evs.on ? `
           <div class="mini-row"><span class="ql">الفرصة</span><div class="seg mini">${[100, 75, 50, 25].map(v => `<button class="${S.evs.chance === v ? 'on' : ''}" data-act="evch" data-v="${v}">${v}٪</button>`).join('')}</div></div>
+          <div class="mini-row"><span class="ql">مستوى الحظ</span><div class="seg mini">${EV_LUCK.map(([id, e, nm, lo, hi]) => `<button class="${(S.evs.luck || 'mid') === id ? 'on' : ''}" data-act="evlk" data-v="${id}" aria-pressed="${(S.evs.luck || 'mid') === id}" title="${id === 'mid' ? 'الافتراضي: الجولات الضارة بين ١٥ و٢٠٪' : 'الجولات الضارة تقريباً ' + Math.round(EV_LUCK.find(x => x[0] === id)[5] * 100) + '٪'}">${e} ${nm}</button>`).join('')}</div></div>
+          ${(() => { const c = evCounts(S.evs, S.rounds, S.forts.on, S.cards); return `<div class="mini-row"><span class="muted evlk-line" style="font-size:.8rem;line-height:1.5">الجولات الضارة ${c.h} من ${c.n} (${c.n ? Math.round(c.h * 100 / c.n) : 0}٪) · الضرر الأكبر في هذي اللعبة يجي من هجمات الفرق على بعض، مو من الحظ</span></div>`; })()}
           <div class="mini-row"><span class="ql">تبدأ</span><div class="seg mini">${[1, 2, 3].map(v => `<button class="${S.evs.start === v ? 'on' : ''}" data-act="evst" data-v="${v}">ج${v}</button>`).join('')}</div><button class="btn glass sm" data-act="evedit">✏️ ${evList(S.evs).filter(e => evCfg(S.evs, e.k).on).length}/${evList(S.evs).length}</button></div>` : '<span class="muted">مقفلة</span>'}</div>
         <div class="rc${S.missions.on ? '' : ' off'}"><div class="rc-t">🔒 المهام</div>${S.missions.on ? `
           <div class="mini-row"><span class="ql">المكافأة</span><div class="seg mini">${[3, 4, 5, 6].map(v => `<button class="${S.missions.bonus === v ? 'on' : ''}" data-act="msb" data-v="${v}">+${v}</button>`).join('')}</div></div>` : '<span class="muted">مقفلة</span>'}</div>
@@ -2585,6 +2617,7 @@ function setupAct(act, b) {
     case 'senew': return newSeason();
     case 'setable': return openSeason();
     case 'evch': S.evs.chance = +b.dataset.v; break;
+    case 'evlk': S.evs.luck = b.dataset.v; break;
     case 'evst': S.evs.start = +b.dataset.v; break;
     case 'evedit': return editEvents();
     case 'names': return editNames();
@@ -2740,6 +2773,7 @@ function newGame() {
   TN = G.names.slice();
   if (G.opt.mode === 'war') { dealLands(); feed('⚔️ مود المعركة: توزّعت الأراضي، وكل فريق يختار عاصمته من أراضيه'); }
   else feed('🕊️ مود السلام: كل فريق يختار عاصمته');
+  if (G.opt.evs.on) G.evPlan = evPlanBuild(G.opt.evs, G.rounds, fortsOn(), !!G.opt.cards);
   enterGame();
   announce('🏰', 'اختيار العواصم', G.opt.mode === 'war' ? `الأراضي توزّعت · ${tPlain(0)} يبدأ` : `${tPlain(0)} يبدأ`, { color: G.teams[0].color });
 }
@@ -3931,7 +3965,7 @@ function editorAct(act, b) {
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const act = b.dataset.act;
-  if ($('#setup').classList.contains('on') && ['addteam', 'rmteam', 'col', 'emo', 'rnd', 'timer', 'opt', 'cat', 'ncat', 'cats', 'ncats', 'mode', 'dist', 'fon', 'fkind', 'fmax', 'freb', 'fcap', 'nameset', 'rerollnames', 'names', 'map', 'evon', 'evch', 'evst', 'evedit', 'mson', 'msb', 'sesel', 'senew', 'setable', 'pm', 'tn', 'sz', 'lvl', 'stage', 'hint', 'cup', 'msprint', 'sound'].includes(act)) return setupAct(act, b);
+  if ($('#setup').classList.contains('on') && ['addteam', 'rmteam', 'col', 'emo', 'rnd', 'timer', 'opt', 'cat', 'ncat', 'cats', 'ncats', 'mode', 'dist', 'fon', 'fkind', 'fmax', 'freb', 'fcap', 'nameset', 'rerollnames', 'names', 'map', 'evon', 'evch', 'evlk', 'evst', 'evedit', 'mson', 'msb', 'sesel', 'senew', 'setable', 'pm', 'tn', 'sz', 'lvl', 'stage', 'hint', 'cup', 'msprint', 'sound'].includes(act)) return setupAct(act, b);
   switch (act) {
     case 'design': return toggleDesign();
     case 'theme': return toggleTheme();
